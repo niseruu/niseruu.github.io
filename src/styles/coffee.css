@@ -50,7 +50,7 @@
 
 /* Bean cards */
 .coffee-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,17.5rem),1fr)); gap: 1.25rem; }
-.coffee-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); background: var(--paper); transition: border-color .2s ease; }
+.coffee-card { position: relative; display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); background: var(--paper); transition: border-color .2s ease; }
 .coffee-card:hover { border-color: var(--ink); }
 .coffee-photo { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--panel); }
 .coffee-photo img:not(.coffee-logo) { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 82%; transition: transform .7s cubic-bezier(.22,1,.36,1); }

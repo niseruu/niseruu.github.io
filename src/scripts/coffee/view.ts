@@ -42,6 +42,11 @@ export class CoffeeView {
     for (const id of ["bean-search", "bean-roaster", "bean-process", "bean-rated", "bean-sort"]) {
       this.find(id).addEventListener("input", () => this.drawBeans());
     }
+    // Runs before the browser paints, so opening notes never flashes a stretched row.
+    const list = this.find("bean-list");
+    const settle = () => this.settleColumns(list);
+    new MutationObserver(settle).observe(list, { childList: true, subtree: true, attributeFilter: ["open"] });
+    new ResizeObserver(settle).observe(list);
   }
 
   find<T extends HTMLElement = HTMLElement>(id: string) {
@@ -134,6 +139,26 @@ export class CoffeeView {
     empty.hidden = visible.length > 0;
     empty.textContent = "No bean matches these filters.";
     paint(this.find("bean-list"), visible.map((bean) => this.beanCard(bean, mine.get(bean.id) ?? null, guesses.get(bean.id) ?? null)));
+  }
+
+  /**
+   * Opened notes push down only the cards below them in the same column. The negative margin keeps
+   * the extra height out of the grid row, so the neighbours don't stretch.
+   */
+  private settleColumns(list: HTMLElement) {
+    const pushed: number[] = Array(getComputedStyle(list).gridTemplateColumns.split(" ").length).fill(0);
+    const cards = [...list.children] as HTMLElement[];
+    const extras = cards.map((card) => {
+      const notes = card.querySelector<HTMLDetailsElement>(".coffee-tasting[open]");
+      return notes ? notes.offsetHeight - notes.querySelector("summary")!.offsetHeight : 0;
+    });
+    cards.forEach((card, index) => {
+      const column = index % pushed.length;
+      card.style.top = pushed[column] ? `${pushed[column]}px` : "";
+      card.style.marginBottom = extras[index] ? `${-extras[index]}px` : "";
+      pushed[column] += extras[index];
+    });
+    list.style.marginBottom = `${Math.max(...pushed)}px`;
   }
 
   private photo(bean: Bean) {
