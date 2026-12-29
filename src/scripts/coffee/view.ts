@@ -2,7 +2,7 @@ import { html, paint } from "./html";
 import type { Markup } from "./html";
 import {
   ASPECTS, DEFAULT_MATCH, DEFAULT_WEIGHTS, FEATURES,
-  biggestPack, guess, isFull, learn, packs, score, topAltitude, unitPrice,
+  biggestPack, flipBitter, guess, isFull, learn, packs, score, topAltitude, unitPrice,
 } from "./match";
 import type { Guess } from "./match";
 import { roasterLogos } from "../../data/coffee/logos";
@@ -180,7 +180,7 @@ export class CoffeeView {
     return html`<details class="coffee-details coffee-tasting" ${this.value("bean-rated") === "yes" ? "open" : ""}>
       <summary>My tasting notes</summary>
       ${ratings.map((rating) => html`<div data-rating="${rating.id}">
-        ${isFull(rating) && html`<ul class="coffee-bars">${ASPECTS.map(([id, label]) => html`<li><span>${label}</span><i style="--value:${rating.r[id] * 20}%"></i><b>${rating.r[id]}</b></li>`)}</ul>`}
+        ${isFull(rating) && html`<ul class="coffee-bars">${ASPECTS.map(([id, label]) => [label, flipBitter(id, rating.r[id])] as const).map(([label, value]) => html`<li><span>${label}</span><i style="--value:${value * 20}%"></i><b>${value}</b></li>`)}</ul>`}
         ${rating.notes && html`<p class="coffee-say">${rating.notes}</p>`}
         ${rating.recipe && html`<p class="coffee-why">Recipe: ${rating.recipe}</p>`}
         ${rating.again && html`<p class="coffee-why">Buy again: ${rating.again.toLowerCase()}</p>`}

@@ -81,6 +81,8 @@ npm run coffee:preview
 
 ## Backups and removed beans
 
+The export and the database store bitterness as `clean`, the other way round from the page: `clean` 5 is Bitterness 1.
+
 **Export JSON** on the page (owner only) downloads the ratings, settings and removed beans. To bring back a removed bean after its Undo button is gone:
 
 ```bash

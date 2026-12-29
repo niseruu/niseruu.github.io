@@ -13,8 +13,13 @@ export const ASPECTS: [Aspect, string, string, string][] = [
   ["fruit", "Fruitiness", "None", "Very fruity"],
   ["aroma", "Aroma", "Faint", "Fills the nose"],
   ["acid", "Nice acidity", "Sharp or flat", "Bright and pleasant"],
-  ["clean", "No bitterness", "Bitter", "No bitterness"],
+  ["clean", "Bitterness", "Not bitter", "Very bitter"],
 ];
+/**
+ * Bitterness reads 5 = very bitter, but is stored as "clean" (5 = not bitter) so that a higher number
+ * always raises the score. This converts either way; 0 means not scored and stays 0.
+ */
+export const flipBitter = (aspect: Aspect, value: number) => (aspect === "clean" && value ? 6 - value : value);
 export const FEATURES: [Feature, string][] = [
   ["notes", "Bag notes"],
   ["process", "Process"],

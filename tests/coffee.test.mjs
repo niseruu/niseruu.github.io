@@ -12,7 +12,7 @@ import * as rating from "../functions/api/coffee/ratings/[id].js";
 import * as settings from "../functions/api/coffee/settings/[key].js";
 import * as beanRoute from "../functions/api/coffee/beans/[id].js";
 import { createSessionCookie } from "../server/coffee/auth.js";
-import { guess, learn, score } from "../src/scripts/coffee/match.ts";
+import { ASPECTS, flipBitter, guess, learn, score } from "../src/scripts/coffee/match.ts";
 
 const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const beans = readdirSync(new URL("../src/data/coffee/beans/", import.meta.url))
@@ -174,6 +174,16 @@ test("the migrated data gives the expected scores and top matches", () => {
     .slice(0, 2);
   assert.deepEqual(top.map(({ id }) => id).sort(), ["fg-indragiri-drive-thermal-shock", "sp-kebun-suket-nitro"]);
   for (const { value } of top) assert.equal(value.toFixed(1), "4.0");
+});
+
+test("bitterness reads 5 = bitter, and more of it lowers the score", () => {
+  assert.equal(ASPECTS.find(([id]) => id === "clean")[1], "Bitterness");
+  assert.deepEqual([0, 1, 3, 5].map((value) => flipBitter("clean", value)), [0, 5, 3, 1]);
+  assert.equal(flipBitter("sweet", 5), 5);
+  const weights = { sweet: 1, fruit: 1, aroma: 1, acid: 1, clean: 1 };
+  const cupOf = (bitterness) => ({ r: { sweet: 4, fruit: 5, aroma: 2, acid: 5, clean: flipBitter("clean", bitterness) } });
+  assert.equal(score(cupOf(1), weights), 4.2);
+  assert.equal(score(cupOf(5), weights), 3.4);
 });
 
 test("roaster photos stay unpublished while the flag is off", { skip: !existsSync(new URL("../dist/", import.meta.url)) && "no build" }, () => {

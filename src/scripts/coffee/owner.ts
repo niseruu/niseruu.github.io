@@ -1,7 +1,7 @@
 // Loaded only after the server confirms the owner session. Visitors never download this file,
 // and the server checks the session again on every write.
 import { html, paint } from "./html";
-import { ASPECTS, FEATURES, isFull, per100 } from "./match";
+import { ASPECTS, FEATURES, flipBitter, isFull, per100 } from "./match";
 import type { Bean, Rating } from "./types";
 import type { CoffeeView } from "./view";
 
@@ -142,7 +142,7 @@ export function enableOwner(view: CoffeeView) {
     const data = rating.price && !rating.paid ? { ...rating, paid: rating.price, grams: "100" } : rating;
     for (const field of FIELDS) input(field).value = data[field] ?? "";
     for (const name of Object.keys(CHOICES)) radio(name).value = String(data[name as "how"] ?? "");
-    for (const [aspect] of ASPECTS) radio(aspect).value = String(data.r?.[aspect] || "");
+    for (const [aspect] of ASPECTS) radio(aspect).value = String(flipBitter(aspect, data.r?.[aspect] ?? 0) || "");
     form.querySelector("details")!.open = !!(id && (data.bag || data.recipe || data.paid || data.date));
     view.find("form-title").textContent = id ? "Edit coffee" : "Log a coffee";
     view.find("form-save").firstElementChild!.textContent = id ? "Save changes" : "Save coffee";
@@ -157,7 +157,7 @@ export function enableOwner(view: CoffeeView) {
     bean,
     ...Object.fromEntries(FIELDS.map((field) => [field, input(field).value.trim()])),
     ...Object.fromEntries(Object.keys(CHOICES).map((name) => [name, radio(name).value])),
-    r: Object.fromEntries(ASPECTS.map(([aspect]) => [aspect, Number(radio(aspect).value) || 0])),
+    r: Object.fromEntries(ASPECTS.map(([aspect]) => [aspect, flipBitter(aspect, Number(radio(aspect).value) || 0)])),
   }) as Omit<Rating, "id" | "at" | "price">;
 
   const store = (rating: Rating) => {
