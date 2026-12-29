@@ -247,6 +247,8 @@ test("favourite notes come from the coffees I scored high", () => {
   assert.equal(picked[0], "Strawberry");
   assert.ok(picked.includes("Apple") && picked.length <= 4);
   assert.ok(!picked.some((note) => ["Jasmine", "Cocoa Nibs", "Sugarcane"].includes(note)), String(picked));
+  const pair = (bag) => notes([["x", bag, 4.5], ["y", "Cocoa Nibs", 2.5]].map(([name, text, value]) => ({ bean: "", name, bag: text, r: flat(value) })));
+  assert.deepEqual([pair("Apple, Jasmine")[0], pair("Jasmine, Apple")[0]], ["Apple", "Jasmine"], "the first note wins a tie");
   assert.deepEqual(notes([]), []);
   assert.deepEqual(notes(rows.slice(0, 1)), [], "one coffee is no preference yet");
   const flipped = notes(rows.map((row, i) => ({ ...row, r: flat(i > 2 ? 4.5 : 2.5) })));
@@ -266,6 +268,8 @@ test("every bean note has a flavour, and similar flavours score higher", () => {
     ["black tea", "earl grey", "blackcurrant"], ["pineapple", "mango", "apple"], ["prune", "raisin", "green apple"],
   ]) assert.ok(alike(note, near) > alike(note, far), `${note} is closer to ${near} than to ${far}`);
   assert.equal(alike("Passionfruit", "Passion Fruit"), 1);
+  assert.ok(alike("Apple, Jasmine, Cocoa Nibs", "Apple") > alike("Cocoa Nibs, Jasmine, Apple", "Apple"), "the first note counts most");
+  assert.ok(alike("Cocoa Nibs, Jasmine, Apple", "Apple") > alike("Cocoa Nibs, Jasmine", "Apple"), "the last note still counts");
   assert.deepEqual(flavoursOf("Strawberry  Jam, qwerty"), flavoursOf("strawberry"));
   assert.equal(alike("qwerty", "strawberry"), null);
 });

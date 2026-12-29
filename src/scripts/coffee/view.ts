@@ -139,7 +139,7 @@ export class CoffeeView {
       (learnedFrom < 2
         ? "Once two coffees are rated, every other bean gets a predicted score. "
         : `Learned from ${learnedFrom} rated coffees, and recalculated each time I rate one. `) +
-      "A bean scores high when it resembles coffees I scored high: tasting notes are compared by flavour, so raspberry counts as close to strawberry and far from chocolate. "
+      "A bean scores high when it resembles coffees I scored high: tasting notes are compared by flavour, so raspberry counts as close to strawberry and far from chocolate, and the first notes on a bag count a bit more. "
       + "My ratings also decide whether notes, process, altitude, country or roaster matters most. "
       + `Confidence is Low until I have rated ${FROM_MEDIUM} coffees, and High needs at least ${FROM_HIGH}. After that it depends on how many similar coffees I have rated, and how well they agree. My own score always replaces a prediction.`;
     const favourites = favouriteNotes(model);

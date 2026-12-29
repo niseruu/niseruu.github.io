@@ -45,10 +45,13 @@ export const flavoursOf = (text?: string) => {
   });
   return [...new Set(found.filter((flavour) => flavour !== undefined))];
 };
+/** Roasters tend to list the strongest note first, but not always, so later notes count only a little less. */
+const byOrder = (position: number) => [1, 0.85, 0.7][position] ?? 0.6;
 /** 0 to 1: how alike two lists of notes are, over every pair of notes. */
 export const notesAlike = (a: number[], b: number[]) => {
   if (!a.length || !b.length) return null;
-  const pairs = (from: number[], to: number[]) => from.reduce((sum, x) => to.reduce((part, y) => part + flavours.rows[x][y], sum), 0);
+  const pairs = (from: number[], to: number[]) =>
+    from.reduce((sum, x, i) => to.reduce((part, y, j) => part + byOrder(i) * byOrder(j) * flavours.rows[x][y], sum), 0);
   return pairs(a, b) / Math.sqrt(pairs(a, a) * pairs(b, b));
 };
 
@@ -204,8 +207,8 @@ export const confidenceOf = (miss: number, rated: number): Confidence =>
 
 /**
  * The bag notes that go with my best scores. Each note gets the average of how far above or below my usual
- * score its coffees landed, counting similar notes a little. The 1 keeps a note I met only once from winning
- * easily. Near-twins count as one, and notes below my average never show.
+ * score its coffees landed, counting similar notes a little, and notes listed first a bit more. The 1 keeps
+ * a note I met only once from winning easily. Near-twins count as one, and notes below my average never show.
  */
 export const favouriteNotes = ({ rated }: Model, count = 4) => {
   const usual = rated.reduce((sum, x) => sum + x.s, 0) / rated.length;
@@ -215,7 +218,7 @@ export const favouriteNotes = ({ rated }: Model, count = 4) => {
     if (!flavour.length || seen.has(flavour[0])) continue;
     let sum = 0, weight = 1;
     for (const x of rated) {
-      const near = Math.max(0, ...x.f.t.map((other) => notesAlike(flavour, [other]) ?? 0)) ** 4;
+      const near = Math.max(0, ...x.f.t.map((other, i) => (notesAlike(flavour, [other]) ?? 0) ** 4 * byOrder(i)));
       sum += near * (x.s - usual);
       weight += near;
     }
