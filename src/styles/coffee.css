@@ -36,11 +36,7 @@
 .coffee-field ::placeholder { color: #75766f; }
 
 /* Toolbar */
-.archive-filter.coffee-tabs { margin-bottom: 2rem; }
-.coffee-tabs button { min-height: 2.75rem; align-items: center; }
-.archive-filter.coffee-tabs button small { color: #6a6b65; }
 .coffee-filters { display: grid; grid-template-columns: 2fr repeat(4,minmax(0,1fr)); gap: 1rem; }
-.coffee-filters--two { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 1.4rem; }
 .coffee-details { margin-top: 1rem; }
 .coffee-details summary { display: inline-flex; min-height: 2.75rem; align-items: center; cursor: pointer; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4rem; text-transform: uppercase; }
 .coffee-details summary:hover { background: var(--signal); }
@@ -92,30 +88,18 @@
 .coffee-button.is-main { background: var(--signal); }
 .coffee-button:hover { background: var(--ink); color: var(--paper); }
 
-/* Ratings */
-.has-form { display: grid; grid-template-columns: minmax(0,27rem) minmax(0,1fr); align-items: start; gap: clamp(2rem,4vw,4rem); }
-.coffee-ranking { min-width: 0; }
-.coffee-ranking h2 { font-family: var(--font-display); font-size: clamp(2rem,4vw,3.4rem); font-variation-settings: "wdth" 110,"wght" 830; letter-spacing: -.05em; line-height: .9; text-transform: uppercase; }
-.coffee-rank-list { margin-top: 1rem !important; border-top: 2px solid var(--ink); }
-.coffee-rank-list > li { display: grid; grid-template-columns: 3.4rem minmax(0,1fr) auto; gap: .7rem 1rem; border-bottom: 1px solid var(--line); padding: 1.3rem 0; }
-.coffee-rank { justify-self: start; align-self: start; background: var(--signal); padding: .35rem .6rem; font-family: var(--font-display); font-size: 1.1rem; font-variation-settings: "wdth" 130,"wght" 850; line-height: 1.1; }
-.coffee-rank-list h3,
-.coffee-waiting h3 { margin-bottom: .35rem !important; font-family: var(--font-display); font-size: 1.35rem; font-variation-settings: "wdth" 105,"wght" 820; letter-spacing: -.03em; line-height: 1; overflow-wrap: anywhere; text-transform: uppercase; }
-.coffee-score { text-align: right; }
-.coffee-score b { display: block; font-family: var(--font-display); font-size: 2.4rem; font-variation-settings: "wdth" 115,"wght" 850; letter-spacing: -.05em; line-height: .9; }
-.coffee-score small { color: #55564f; font-size: .72rem; white-space: nowrap; }
-.coffee-rank-body { display: grid; grid-column: 2 / -1; gap: .7rem; }
-.coffee-bars { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .8rem; font-size: .78rem; }
-.coffee-bars > div { display: flex; flex-direction: column; justify-content: space-between; gap: .3rem; }
-.coffee-bars .is-active { font-weight: 700; }
+/* My tasting notes, inside a rated card */
+.coffee-card .coffee-tasting { margin: 0; }
+.coffee-tasting > div { display: grid; gap: .7rem; }
+.coffee-tasting > div + div { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.coffee-bars { display: grid; gap: .35rem; font-size: .8rem; }
+.coffee-bars li { display: grid; grid-template-columns: 6.5rem minmax(0,1fr) 1ch; align-items: center; gap: .6rem; }
 .coffee-bars i { height: .5rem; background: linear-gradient(var(--ink) 0 0) left / var(--value) 100% no-repeat var(--panel); }
-.coffee-say { max-width: 44rem; overflow-wrap: anywhere; white-space: pre-line; }
-.coffee-waiting { margin-top: 2rem; border: 1px solid var(--ink); padding: 1.2rem; }
-.coffee-waiting h2 { font-size: 1.6rem; }
-.coffee-waiting li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); padding: 1rem 0; }
-.coffee-waiting ul { margin-top: 1rem; }
+.coffee-say { overflow-wrap: anywhere; white-space: pre-line; font-size: .92rem; }
 
 /* Owner form, owner bar and login */
+.coffee-dialog { width: min(100% - 2rem,42rem); max-height: calc(100dvh - 2rem); margin: auto; border: 0; background: transparent; padding: 0; color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+.coffee-dialog::backdrop { background: rgba(25,25,25,.65); }
 .coffee-form { display: grid; min-width: 0; gap: 1.1rem; border: 1px solid var(--ink); background: var(--canvas); padding: clamp(1rem,2vw,1.5rem); scroll-margin-top: 4.5rem; }
 .coffee-form h1, .coffee-form h2 { margin: 0; font-family: var(--font-display); font-size: 1.7rem; font-variation-settings: "wdth" 115,"wght" 830; letter-spacing: -.04em; line-height: 1; text-transform: uppercase; }
 .coffee-form .action-button { padding: 0; cursor: pointer; }
@@ -142,20 +126,12 @@
 .archive-section.coffee-login { display: grid; min-height: 70svh; place-items: center; background: var(--canvas); }
 .coffee-login .coffee-form { width: min(100%,26rem); background: var(--paper); }
 
-@media (max-width: 75rem) {
-  .has-form { grid-template-columns: minmax(0,1fr); }
-  .has-form > .coffee-form { width: min(100%,42rem); }
-}
 @media (max-width: 62rem) {
   .coffee-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .coffee-filters:not(.coffee-filters--two) > :first-child { grid-column: 1 / -1; }
+  .coffee-filters > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 40rem) {
   .archive-hero.coffee-hero { min-height: 26rem; }
-  .archive-filter.coffee-tabs { gap: 1rem; }
-  .coffee-rank-list > li { grid-template-columns: auto minmax(0,1fr) auto; }
-  .coffee-rank-body { grid-column: 1 / -1; }
-  .coffee-bars { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .coffee-section * { transition: none !important; }

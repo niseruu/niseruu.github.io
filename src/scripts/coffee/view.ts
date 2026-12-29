@@ -6,14 +6,14 @@ import {
 } from "./match";
 import type { Guess } from "./match";
 import { roasterLogos } from "../../data/coffee/logos";
-import type { Aspect, Bean, MatchSettings, Rating, Weights } from "./types";
+import type { Bean, MatchSettings, Rating, Weights } from "./types";
 
 export type State = { ratings: Rating[]; weights: Weights; match: MatchSettings; removed: Record<string, 1> };
 
 /** Extra controls the owner module adds. Visitors never load that module, so this stays null for them. */
 export type OwnerControls = {
   beanActions: (bean: Bean, logged: boolean) => Markup;
-  ratingActions: (rating: Rating, ranked: boolean) => Markup;
+  ratingActions: (rating: Rating) => Markup;
 };
 
 const rupiah = (value: number) => `Rp${Math.round(value).toLocaleString("id-ID")}`;
@@ -39,18 +39,9 @@ export class CoffeeView {
     this.catalog = catalog;
     this.photos = new Set(photos);
 
-    this.select("rank-by").insertAdjacentHTML(
-      "beforeend",
-      ASPECTS.map(([id, label]) => `<option value="${id}">${label}</option>`).join("") + '<option value="new">Newest first</option>'
-    );
     for (const id of ["bean-search", "bean-roaster", "bean-process", "bean-rated", "bean-sort"]) {
       this.find(id).addEventListener("input", () => this.drawBeans());
     }
-    for (const id of ["rank-by", "rank-search"]) this.find(id).addEventListener("input", () => this.drawRatings());
-    root.querySelectorAll<HTMLButtonElement>("[data-coffee-tab]").forEach((tab) =>
-      tab.addEventListener("click", () => this.show(tab.dataset.coffeeTab!))
-    );
-    this.show(/^#(log|ranking)$/.test(location.hash) ? "log" : "beans", false);
   }
 
   find<T extends HTMLElement = HTMLElement>(id: string) {
@@ -67,22 +58,8 @@ export class CoffeeView {
     return this.catalog.filter((bean) => !this.state.removed[bean.id]);
   }
 
-  show(tab: string, remember = true) {
-    this.root.querySelectorAll<HTMLButtonElement>("[data-coffee-tab]").forEach((button) => {
-      const active = button.dataset.coffeeTab === tab;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-    this.root.querySelectorAll<HTMLElement>("[data-coffee-view]").forEach((view) => {
-      view.hidden = view.dataset.coffeeView !== tab;
-    });
-    // Keep Astro's own history state so its back/forward handling still works.
-    if (remember) history.replaceState(history.state, "", `#${tab}`);
-  }
-
   draw() {
     this.drawBeans();
-    this.drawRatings();
   }
 
   private logs(bean: Bean) {
@@ -150,6 +127,8 @@ export class CoffeeView {
       "A bean scores high when it resembles coffees I scored high. My own score always replaces the prediction.";
     const settings = this.root.querySelector("#match-settings");
     if (settings) paint(settings, FEATURES.map(([id, label]) => html`<li>${label} ×${match[id]}</li>`));
+    const aspects = this.root.querySelector("#weight-settings");
+    if (aspects) paint(aspects, ASPECTS.map(([id, label]) => html`<li>${label} ×${weights[id]}</li>`));
 
     const empty = this.find("bean-empty");
     empty.hidden = visible.length > 0;
@@ -170,8 +149,25 @@ export class CoffeeView {
     return src && html`<img class="coffee-logo" src="${src}" alt="${bean.roaster} logo" decoding="async" />`;
   }
 
+  /** What I tasted: folded away in the full list, open when only rated beans are shown. */
+  private tasting(ratings: Rating[]) {
+    if (!ratings.length) return "";
+    return html`<details class="coffee-details coffee-tasting" ${this.value("bean-rated") === "yes" ? "open" : ""}>
+      <summary>My tasting notes</summary>
+      ${ratings.map((rating) => html`<div data-rating="${rating.id}">
+        ${isFull(rating) && html`<ul class="coffee-bars">${ASPECTS.map(([id, label]) => html`<li><span>${label}</span><i style="--value:${rating.r[id] * 20}%"></i><b>${rating.r[id]}</b></li>`)}</ul>`}
+        ${rating.notes && html`<p class="coffee-say">${rating.notes}</p>`}
+        ${rating.recipe && html`<p class="coffee-why">Recipe: ${rating.recipe}</p>`}
+        ${rating.again && html`<p class="coffee-why">Buy again: ${rating.again.toLowerCase()}</p>`}
+        <p class="coffee-why">${[rating.how, rating.served, rating.price && `Paid ${rupiah(+rating.price)} per 100 g`, niceDate(rating.date)].filter(Boolean).join(" / ")}</p>
+        ${this.owner && html`<div class="coffee-actions">${this.owner.ratingActions(rating)}</div>`}
+      </div>`)}
+    </details>`;
+  }
+
   private beanCard(bean: Bean, mine: number | null, predicted: Guess | null) {
-    const logged = this.logs(bean).length > 0;
+    const logs = this.logs(bean);
+    const logged = logs.length > 0;
     const guessed = mine === null ? predicted : null;
     const badge =
       mine !== null ? html`<strong class="is-rated">${mine.toFixed(1)} / 5</strong>`
@@ -198,6 +194,7 @@ export class CoffeeView {
         <p class="coffee-notes">${bean.notes}</p>
         ${guessed && html`<p class="coffee-why">Most like ${guessed.top.name}, which I gave ${guessed.top.s.toFixed(1)}.${lowered && ` Lowered for ${lowered} notes.`}</p>`}
         <dl>${specs.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>
+        ${this.tasting(logs)}
         <div class="coffee-price">
           ${big
             ? html`<p><b>${rupiah(unitPrice(bean)!)}</b> per 100 g</p>
@@ -211,68 +208,5 @@ export class CoffeeView {
         </div>
       </div>
     </li>`;
-  }
-
-  private ratingMeta(rating: Rating) {
-    return [
-      rating.roaster, rating.process, rating.how, rating.served,
-      rating.price && `${rupiah(+rating.price)} per 100 g`,
-      niceDate(rating.date),
-    ].filter(Boolean).join(" / ");
-  }
-
-  private drawRatings() {
-    const { ratings, weights } = this.state;
-    const query = this.value("rank-search").toLowerCase();
-    const by = this.value("rank-by");
-    const hits = ratings.filter(
-      (rating) => !query || [rating.name, rating.roaster, rating.process, rating.bag, rating.notes].join(" ").toLowerCase().includes(query)
-    );
-    const overall = (rating: Rating) => score(rating, weights);
-    const key = (rating: Rating) => (by === "all" ? overall(rating) : by === "new" ? 0 : rating.r[by as Aspect]);
-    const ranked = hits.filter(isFull).sort((a, b) =>
-      by === "new"
-        ? (b.date || "").localeCompare(a.date || "") || b.at - a.at
-        : key(b) - key(a) || overall(b) - overall(a) || a.name.localeCompare(b.name)
-    );
-
-    let rank = 0;
-    let last = "";
-    paint(this.find("rank-list"), ranked.map((rating, index) => {
-      const current = key(rating).toFixed(4);
-      if (by === "new" || current !== last) {
-        rank = index + 1;
-        last = current;
-      }
-      return html`<li data-rating="${rating.id}">
-        <span class="coffee-rank">${String(rank).padStart(2, "0")}</span>
-        <div class="coffee-rank-head"><h3>${rating.name}</h3><p class="coffee-meta">${this.ratingMeta(rating)}</p></div>
-        <p class="coffee-score"><b>${overall(rating).toFixed(1)}</b><small>out of 5</small></p>
-        <div class="coffee-rank-body">
-          <div class="coffee-bars">${ASPECTS.map(([id, label]) => html`<div class="${by === id && "is-active"}"><span>${label} ${rating.r[id]}</span><i style="--value:${rating.r[id] * 20}%"></i></div>`)}</div>
-          ${rating.notes && html`<p class="coffee-say">${rating.notes}</p>`}
-          ${rating.bag && html`<p class="coffee-why">Bag says: ${rating.bag}</p>`}
-          ${rating.recipe && html`<p class="coffee-why">Recipe: ${rating.recipe}</p>`}
-          ${rating.again && html`<p class="coffee-why">Buy again: ${rating.again.toLowerCase()}</p>`}
-          ${this.owner && html`<div class="coffee-actions">${this.owner.ratingActions(rating, true)}</div>`}
-        </div>
-      </li>`;
-    }));
-
-    const waiting = hits.filter((rating) => !isFull(rating));
-    this.find("rank-waiting").hidden = !waiting.length;
-    paint(this.find("waiting-list"), waiting.map((rating) => html`<li data-rating="${rating.id}">
-      <div><h3>${rating.name}</h3><p class="coffee-meta">${this.ratingMeta(rating)}</p>${rating.notes && html`<p class="coffee-say">${rating.notes}</p>`}</div>
-      ${this.owner && html`<div class="coffee-actions">${this.owner.ratingActions(rating, false)}</div>`}
-    </li>`));
-
-    const settings = this.root.querySelector("#weight-settings");
-    if (settings) paint(settings, ASPECTS.map(([id, label]) => html`<li>${label} ×${weights[id]}</li>`));
-
-    const empty = this.find("rank-empty");
-    empty.hidden = ranked.length > 0;
-    empty.textContent = !this.online
-      ? "My ratings can't be loaded right now. Reload the page to try again."
-      : query && !hits.length ? "No coffee matches that search." : "Nothing ranked yet.";
   }
 }

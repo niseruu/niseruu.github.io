@@ -1,7 +1,7 @@
 // Loaded only after the server confirms the owner session. Visitors never download this file,
 // and the server checks the session again on every write.
 import { html, paint } from "./html";
-import { ASPECTS, FEATURES, per100 } from "./match";
+import { ASPECTS, FEATURES, isFull, per100 } from "./match";
 import type { Bean, Rating } from "./types";
 import type { CoffeeView } from "./view";
 
@@ -67,7 +67,7 @@ const formMarkup = html`
     </details>
     <div class="coffee-actions">
       <button class="action-button action-button--dark" id="form-save"><span>Save coffee</span><b>↗</b></button>
-      <button class="action-button" type="button" id="form-clear"><span>Clear</span></button>
+      <button class="action-button" type="button" id="form-clear"><span>Cancel</span></button>
     </div>
     <p class="coffee-why" id="form-message" role="status"></p>
   </form>`;
@@ -76,14 +76,17 @@ export function enableOwner(view: CoffeeView) {
   const { root } = view;
   const slot = (selector: string) => root.querySelector<HTMLElement>(selector)!;
 
-  slot("[data-coffee-tabs]").insertAdjacentHTML(
-    "afterend",
+  slot(".coffee-filters").insertAdjacentHTML(
+    "beforebegin",
     html`<div class="coffee-owner-bar"><span>OWNER SESSION</span>
       <div><button type="button" id="owner-export">Export JSON</button><button type="button" id="owner-logout">Log out</button></div></div>`.text
   );
-  const log = slot('[data-coffee-view="log"]');
-  log.classList.add("has-form");
-  log.insertAdjacentHTML("afterbegin", formMarkup.text);
+  const dialog = document.createElement("dialog");
+  dialog.className = "coffee-dialog";
+  dialog.setAttribute("aria-labelledby", "form-title");
+  dialog.setAttribute("data-lenis-prevent", "");
+  paint(dialog, formMarkup);
+  root.append(dialog);
 
   const toast = document.createElement("div");
   toast.className = "coffee-toast";
@@ -143,15 +146,12 @@ export function enableOwner(view: CoffeeView) {
     form.querySelector("details")!.open = !!(id && (data.bag || data.recipe || data.paid || data.date));
     view.find("form-title").textContent = id ? "Edit coffee" : "Log a coffee";
     view.find("form-save").firstElementChild!.textContent = id ? "Save changes" : "Save coffee";
-    view.find("form-clear").firstElementChild!.textContent = id ? "Cancel" : "Clear";
     message("");
     showPer100();
   };
   const openForm = () => {
-    view.show("log");
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    form.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
-    input("name").focus({ preventScroll: true });
+    dialog.showModal();
+    dialog.scrollTop = 0;
   };
   const read = () => ({
     bean,
@@ -172,7 +172,7 @@ export function enableOwner(view: CoffeeView) {
   };
 
   form.addEventListener("input", showPer100);
-  view.find("form-clear").addEventListener("click", () => fill({}));
+  view.find("form-clear").addEventListener("click", () => dialog.close());
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const save = view.find<HTMLButtonElement>("form-save");
@@ -194,20 +194,21 @@ export function enableOwner(view: CoffeeView) {
       fill({});
       store(data.rating);
       const missing = ASPECTS.filter(([aspect]) => !data.rating.r[aspect]).map(([, label]) => label.toLowerCase());
-      message(missing.length ? `Saved. Rate ${missing.join(", ")} to rank it.` : "Saved and ranked.");
+      dialog.close();
+      say(missing.length ? `Saved. Rate ${missing.join(", ")} to give it a score.` : `Saved ${data.rating.name}`);
     } catch (error) {
       message(`${(error as Error).message} Your entry is still in the form.`);
     }
     save.disabled = false;
   });
 
-  // Buttons inside the cards and the ranking
+  // Buttons inside the cards
   view.owner = {
     beanActions: (item: Bean, logged: boolean) => html`
       <button type="button" class="coffee-button is-main" data-rate="${item.id}">${logged ? "Rate again" : "Rate it"}</button>
       <button type="button" class="coffee-button" data-remove="${item.id}">Remove</button>`,
-    ratingActions: (rating: Rating, ranked: boolean) => html`
-      <button type="button" class="coffee-button is-main" data-edit="${rating.id}">${ranked ? "Edit" : "Rate"}</button>
+    ratingActions: (rating: Rating) => html`
+      <button type="button" class="coffee-button is-main" data-edit="${rating.id}">${isFull(rating) ? "Edit" : "Rate"}</button>
       <button type="button" class="coffee-button" data-delete="${rating.id}">Delete</button>`,
   };
   root.addEventListener("click", (event) => {

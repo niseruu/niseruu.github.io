@@ -28,73 +28,42 @@ const roasters = new Set(beans.map((bean) => bean.roaster)).size;
       <strong>My preference</strong>
       <p>Every score here is my own taste, and predictions are learned from it. It's not a verdict on the coffee or the roaster. Yours may differ.</p>
     </aside>
-    <div class="archive-filter coffee-tabs" role="group" aria-label="Choose a view" data-coffee-tabs>
-      <span>COFFEE BANK // VIEW</span>
+    <div class="coffee-filters">
+      <label class="coffee-field"><span>Search</span><input id="bean-search" type="search" placeholder="Name, notes, origin, variety" /></label>
+      <label class="coffee-field"><span>Roaster</span><select id="bean-roaster"><option value="">All</option></select></label>
+      <label class="coffee-field"><span>Process</span><select id="bean-process"><option value="">All</option></select></label>
+      <label class="coffee-field"><span>Show</span>
+        <select id="bean-rated">
+          <option value="">Everything</option>
+          <option value="yes">Rated</option>
+          <option value="no">Not rated yet</option>
+        </select>
+      </label>
+      <label class="coffee-field"><span>Sort by</span>
+        <select id="bean-sort">
+          <option value="match">Best match</option>
+          <option value="score">My score</option>
+          <option value="low">Cheapest</option>
+          <option value="high">Most expensive</option>
+          <option value="masl">Highest altitude</option>
+          <option value="name">Name</option>
+        </select>
+      </label>
+    </div>
+    <details class="coffee-details">
+      <summary>How best match works</summary>
       <div>
-        <button type="button" class="is-active" aria-pressed="true" data-coffee-tab="beans"><small>00</small>Bean bank</button>
-        <button type="button" aria-pressed="false" data-coffee-tab="log"><small>01</small>My ratings</button>
+        <p id="match-explainer"></p>
+        <p>How much each thing counts:</p>
+        <ul class="coffee-weights" id="match-settings"></ul>
+        <p>My score is the weighted average of five aspects, each scored 1 to 5. ×0 leaves an aspect out.</p>
+        <ul class="coffee-weights" id="weight-settings"></ul>
       </div>
-    </div>
-
-    <div data-coffee-view="beans">
-      <div class="coffee-filters">
-        <label class="coffee-field"><span>Search</span><input id="bean-search" type="search" placeholder="Name, notes, origin, variety" /></label>
-        <label class="coffee-field"><span>Roaster</span><select id="bean-roaster"><option value="">All</option></select></label>
-        <label class="coffee-field"><span>Process</span><select id="bean-process"><option value="">All</option></select></label>
-        <label class="coffee-field"><span>Show</span>
-          <select id="bean-rated">
-            <option value="">Everything</option>
-            <option value="yes">Rated</option>
-            <option value="no">Not rated yet</option>
-          </select>
-        </label>
-        <label class="coffee-field"><span>Sort by</span>
-          <select id="bean-sort">
-            <option value="match">Best match</option>
-            <option value="score">My score</option>
-            <option value="low">Cheapest</option>
-            <option value="high">Most expensive</option>
-            <option value="masl">Highest altitude</option>
-            <option value="name">Name</option>
-          </select>
-        </label>
-      </div>
-      <details class="coffee-details">
-        <summary>How best match works</summary>
-        <div>
-          <p id="match-explainer"></p>
-          <p>How much each thing counts:</p>
-          <ul class="coffee-weights" id="match-settings"></ul>
-        </div>
-      </details>
-      <p class="coffee-count" id="bean-count" role="status">Loading the beans…</p>
-      <p class="coffee-empty" id="bean-empty" hidden></p>
-      <ul class="coffee-grid" id="bean-list"></ul>
-      <noscript><p class="coffee-empty">The bean bank needs JavaScript to show the beans.</p></noscript>
-    </div>
-
-    <div data-coffee-view="log" hidden>
-      <div class="coffee-ranking" id="ranking">
-        <h2>My ranking</h2>
-        <div class="coffee-filters coffee-filters--two">
-          <label class="coffee-field"><span>Rank by</span><select id="rank-by"><option value="all">Overall score</option></select></label>
-          <label class="coffee-field"><span>Search</span><input id="rank-search" type="search" placeholder="Name, roaster, process" /></label>
-        </div>
-        <details class="coffee-details">
-          <summary>How much each aspect counts</summary>
-          <div>
-            <p>The overall score is the weighted average of five aspects, each scored 1 to 5. ×0 leaves an aspect out.</p>
-            <ul class="coffee-weights" id="weight-settings"></ul>
-          </div>
-        </details>
-        <p class="coffee-empty" id="rank-empty">Loading my ratings…</p>
-        <ol class="coffee-rank-list" id="rank-list"></ol>
-        <section class="coffee-waiting" id="rank-waiting" hidden>
-          <h2>Waiting for a rating</h2>
-          <ul id="waiting-list"></ul>
-        </section>
-      </div>
-    </div>
+    </details>
+    <p class="coffee-count" id="bean-count" role="status">Loading the beans…</p>
+    <p class="coffee-empty" id="bean-empty" hidden></p>
+    <ul class="coffee-grid" id="bean-list"></ul>
+    <noscript><p class="coffee-empty">The bean bank needs JavaScript to show the beans.</p></noscript>
   </section>
 </BaseLayout>
 
