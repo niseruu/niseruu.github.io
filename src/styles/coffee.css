@@ -91,6 +91,7 @@
 .coffee-card dd { overflow-wrap: anywhere; }
 .coffee-price { margin-top: auto; padding-top: .3rem; font-size: .9rem; }
 .coffee-price b { font-family: var(--font-display); font-size: 1.6rem; font-variation-settings: "wdth" 110,"wght" 850; letter-spacing: -.04em; line-height: 1.1; }
+.coffee-price span { white-space: nowrap; }
 .coffee-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .coffee-actions:empty { display: none; }
 .coffee-actions .inline-link { padding-top: .8rem; margin-right: auto; }

@@ -277,7 +277,7 @@ export class CoffeeView {
         <div class="coffee-foot">
           <div class="coffee-price">
             ${big
-              ? html`<p><b>${rupiah(unitPrice(bean)!)}</b> per 100 g</p>
+              ? html`<p><b>${rupiah(unitPrice(bean)!)}</b> <span>per 100 g</span></p>
                 <p class="coffee-why coffee-pack">${+big.g === 100 ? "Price of the 100 g pack" : `Buying the ${+big.g} g pack at ${rupiah(big.p)}`}</p>`
               : html`<p class="coffee-why">No price listed</p>`}
           </div>
