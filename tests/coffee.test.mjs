@@ -1,0 +1,172 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { onRequest as gate } from "../functions/api/coffee/_middleware.js";
+import * as state from "../functions/api/coffee/index.js";
+import * as login from "../functions/api/coffee/login.js";
+import * as logout from "../functions/api/coffee/logout.js";
+import * as exporter from "../functions/api/coffee/export.js";
+import * as ratings from "../functions/api/coffee/ratings/index.js";
+import * as rating from "../functions/api/coffee/ratings/[id].js";
+import * as settings from "../functions/api/coffee/settings/[key].js";
+import * as beanRoute from "../functions/api/coffee/beans/[id].js";
+import { createSessionCookie } from "../server/coffee/auth.js";
+import { guess, learn, score } from "../src/scripts/coffee/match.ts";
+
+const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const beans = readdirSync(new URL("../src/data/coffee/beans/", import.meta.url))
+  .filter((name) => name.endsWith(".json"))
+  .flatMap((name) => JSON.parse(file(`src/data/coffee/beans/${name}`)));
+const seedRatings = JSON.parse(file("src/data/coffee/seed/ratings.json"));
+const seedSettings = JSON.parse(file("src/data/coffee/seed/settings.json"));
+
+// Just enough of the D1 API, on top of the real migration.
+function database() {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(file("migrations/0001_coffee_bank.sql"));
+  const prepare = (sql, values = []) => ({
+    bind: (...next) => prepare(sql, next),
+    first: async () => sqlite.prepare(sql).get(...values) ?? null,
+    all: async () => ({ results: sqlite.prepare(sql).all(...values) }),
+    run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...values).changes) } }),
+  });
+  return { prepare, batch: (statements) => Promise.all(statements.map((statement) => statement.all())) };
+}
+
+const makeEnv = () => ({
+  COFFEE_DB: database(),
+  COFFEE_PASSPHRASE: "a long test passphrase, not a real one",
+  COFFEE_SESSION_KEY: "a test signing key, not a real one either",
+});
+
+const routes = { "": state, "/login": login, "/logout": logout, "/export": exporter, "/ratings": ratings };
+async function call(env, method, path, { body, cookie, headers = {} } = {}) {
+  const [, group, param] = path.match(/^\/(ratings|settings|beans)\/(.+)$/) ?? [];
+  const handlers = group ? { ratings: rating, settings, beans: beanRoute }[group] : routes[path];
+  const request = new Request(`https://example.test/api/coffee${path}`, {
+    method,
+    headers: { ...(cookie && { Cookie: cookie }), ...headers },
+    body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
+  });
+  const context = { request, env, data: {}, params: { id: param, key: param } };
+  const name = `onRequest${method[0]}${method.slice(1).toLowerCase()}`;
+  context.next = async () => handlers?.[name]?.(context) ?? new Response(null, { status: 405 });
+  return gate(context);
+}
+const session = async (env, now) => (await createSessionCookie(env, now)).split(";")[0];
+const cup = { name: "Test", r: { sweet: 4, fruit: 4, aroma: 4, acid: 4, clean: 4 } };
+
+const WRITES = [
+  ["POST", "/ratings"], ["PUT", "/ratings/x"], ["DELETE", "/ratings/x"],
+  ["PUT", "/settings/weights"], ["PUT", "/settings/match"],
+  ["PUT", "/beans/x"], ["DELETE", "/beans/x"],
+  ["POST", "/logout"], ["PATCH", "/ratings/x"], ["POST", "/anything-new"],
+];
+
+test("every write without a valid owner session returns 401", async () => {
+  const env = makeEnv();
+  const good = await session(env);
+  const cookies = {
+    none: undefined,
+    garbage: "__Host-coffee_session=garbage",
+    tampered: good.replace(/=\d/, "=9"),
+    expired: await session(env, Date.now() - 8 * 24 * 60 * 60 * 1000),
+    "other key": await session({ ...env, COFFEE_SESSION_KEY: "a completely different signing key" }),
+    "old passphrase": await session({ ...env, COFFEE_PASSPHRASE: "the passphrase before it was changed" }),
+  };
+  for (const [label, cookie] of Object.entries(cookies)) {
+    for (const [method, path] of WRITES) {
+      const response = await call(env, method, path, { body: cup, cookie });
+      assert.equal(response.status, 401, `${method} ${path} with cookie: ${label}`);
+    }
+    assert.equal((await call(env, "GET", "/export", { cookie })).status, 401);
+  }
+  const current = await (await call(env, "GET", "")).json();
+  assert.deepEqual(current, { ratings: [], settings: {}, removed: {}, owner: false });
+});
+
+test("without secrets nobody is the owner and login is off", async () => {
+  const env = makeEnv();
+  const cookie = await session(env);
+  const bare = { COFFEE_DB: env.COFFEE_DB };
+  assert.equal((await call(bare, "POST", "/ratings", { body: cup, cookie })).status, 401);
+  assert.equal((await call(bare, "POST", "/login", { body: { passphrase: "undefined" } })).status, 503);
+});
+
+test("login sets a locked-down cookie and limits failed attempts per client", async () => {
+  const env = makeEnv();
+  const from = (address) => ({ "CF-Connecting-IP": address });
+  const ok = await call(env, "POST", "/login", { body: { passphrase: env.COFFEE_PASSPHRASE }, headers: from("1.1.1.1") });
+  assert.equal(ok.status, 200);
+  const cookie = ok.headers.get("Set-Cookie");
+  for (const flag of ["HttpOnly", "Secure", "SameSite=Strict", "Max-Age=604800"]) assert.match(cookie, new RegExp(flag));
+  assert.equal((await call(env, "POST", "/ratings", { body: cup, cookie: cookie.split(";")[0] })).status, 201);
+
+  for (let i = 0; i < 5; i++) {
+    const address = `2001:db8:1:2::${i + 1}`;
+    assert.equal((await call(env, "POST", "/login", { body: { passphrase: "no" }, headers: from(address) })).status, 401);
+  }
+  const right = { passphrase: env.COFFEE_PASSPHRASE };
+  const blocked = await call(env, "POST", "/login", { body: right, headers: from("2001:db8:1:2:ffff::9") });
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers.get("Retry-After")) > 0);
+  assert.equal((await call(env, "POST", "/login", { body: right, headers: from("2001:db8:1:3::1") })).status, 200);
+});
+
+test("the owner can add, edit, delete and restore; the server works out the price", async () => {
+  const env = makeEnv();
+  const cookie = await session(env);
+  const added = await (await call(env, "POST", "/ratings", { cookie, body: { ...cup, paid: "159.000", grams: "200", price: "1" } })).json();
+  assert.equal(added.rating.price, "79500");
+  const path = `/ratings/${added.rating.id}`;
+  const edited = await (await call(env, "PUT", path, { cookie, body: { ...cup, name: "Renamed", at: 5 } })).json();
+  assert.equal(edited.rating.name, "Renamed");
+  assert.equal(edited.rating.at, added.rating.at);
+  assert.equal((await call(env, "DELETE", path, { cookie })).status, 200);
+  assert.equal((await call(env, "DELETE", path, { cookie })).status, 404);
+  const restored = await (await call(env, "PUT", path, { cookie, body: added.rating })).json();
+  assert.deepEqual(restored.rating, added.rating);
+
+  await call(env, "DELETE", "/beans/nir-lunamova", { cookie });
+  assert.deepEqual((await (await call(env, "GET", "")).json()).removed, { "nir-lunamova": 1 });
+  await call(env, "PUT", "/beans/nir-lunamova", { cookie });
+  assert.deepEqual((await (await call(env, "GET", "")).json()).removed, {});
+});
+
+test("invalid writes are refused, and cross-site ones too", async () => {
+  const env = makeEnv();
+  const cookie = await session(env);
+  const bad = [
+    "not json", "[]", "null", { ...cup, name: " " }, { ...cup, name: "x".repeat(121) }, { ...cup, name: 5 },
+    { ...cup, r: { sweet: 6 } }, { ...cup, r: { sweet: 2.5 } }, { ...cup, r: { sweet: "4" } },
+    { ...cup, how: "Boiled" }, { ...cup, date: "2026-02-30" }, { ...cup, bean: "../x" }, { ...cup, notes: "x".repeat(20000) },
+  ];
+  for (const body of bad) assert.equal((await call(env, "POST", "/ratings", { cookie, body })).status, 400, JSON.stringify(body).slice(0, 60));
+  assert.equal((await call(env, "PUT", "/settings/weights", { cookie, body: { ...seedSettings.weights, sweet: 4 } })).status, 400);
+  assert.equal((await call(env, "PUT", "/settings/match", { cookie, body: { ...seedSettings.match, dislikes: { nope: 1 } } })).status, 400);
+  assert.equal((await call(env, "PUT", "/settings/constructor", { cookie, body: {} })).status, 404);
+  assert.equal((await call(env, "PUT", "/settings/match", { cookie, body: seedSettings.match })).status, 200);
+  assert.equal((await call(env, "POST", "/ratings", { cookie, body: cup, headers: { Origin: "https://evil.test" } })).status, 403);
+});
+
+test("the migrated data gives the expected scores and top matches", () => {
+  assert.equal(beans.length, 97);
+  assert.equal(new Set(beans.map((bean) => bean.id)).size, 97);
+  const scores = Object.fromEntries(seedRatings.map((entry) => [entry.bean, score(entry, seedSettings.weights).toFixed(1)]));
+  assert.deepEqual(scores, { "gayo-apple-cider": "4.2", "nir-lunamova": "3.6", "koke-shalaye": "3.0", "nir-peach-infused": "2.8" });
+
+  const model = learn(seedRatings, beans, seedSettings.weights);
+  const top = beans
+    .filter((bean) => !scores[bean.id])
+    .map((bean) => ({ id: bean.id, value: guess(bean, model, seedSettings.match).v }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 2);
+  assert.deepEqual(top.map(({ id }) => id).sort(), ["fg-indragiri-drive-thermal-shock", "sp-kebun-suket-nitro"]);
+  for (const { value } of top) assert.equal(value.toFixed(1), "4.0");
+});
+
+test("roaster photos stay unpublished while the flag is off", { skip: !existsSync(new URL("../dist/", import.meta.url)) && "no build" }, () => {
+  if (!/SHOW_ROASTER_PHOTOS: boolean = false/.test(file("src/data/coffee/config.ts"))) return;
+  assert.equal(existsSync(new URL("../dist/tools/coffee/img", import.meta.url)), false);
+});

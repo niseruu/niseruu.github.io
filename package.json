@@ -11,7 +11,11 @@
     "cv": "node scripts/build-cv.mjs",
     "cv:check": "node scripts/check-cv.mjs",
     "test:cv": "node --test tests/cv-integrity.test.mjs",
-    "test:credibility": "node --test tests/credibility-pass.test.mjs"
+    "test:credibility": "node --test tests/credibility-pass.test.mjs",
+    "test:coffee": "node --test tests/coffee.test.mjs",
+    "coffee:migrate": "npx wrangler@4 d1 migrations apply coffee-bank",
+    "coffee:seed": "node scripts/coffee-seed.mjs",
+    "coffee:preview": "astro build && npx wrangler@4 pages dev"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.3",
@@ -26,6 +30,7 @@
     "@astrojs/check": "^0.9.9",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "sharp": "^0.35.3",

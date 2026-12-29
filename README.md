@@ -26,6 +26,8 @@ The `/tools` page (linked from the rail's utility group above the sound toggle, 
 
 Each tool is a self-contained static page under `public/tools/<name>/`, served as-is at `/tools/<name>/` with no build step. Links to them use `data-astro-reload` so the Astro client router does a full page load instead of trying to swap the page. The Safe Listening Calculator is developed in [niseruu/Safe-Audio](https://github.com/niseruu/Safe-Audio); `public/tools/safe-listening/` is a copy of its files with a back link to `/tools` added, so re-copy `index.html`, `style.css`, `app.js` and `curves.js` after changing it there and re-apply the back link.
 
+The Coffee Bank is the exception: `/tools/coffee` is built from Astro pages in this repository and stores its ratings in Cloudflare D1. See [src/data/coffee/README.md](src/data/coffee/README.md) for adding a roaster, setup and photos.
+
 ### Confidential work
 
 For employer work covered by confidentiality obligations, keep the public case study capability-focused: public product names and material already published by the employer (such as the [AssistX Suite overview](https://assistxenterprise.ai/product/assistx-suite)) may be linked, but omit internal product names, customer data, private URLs, repository identifiers, and screenshots. Use `links: []` when a case has no approved public resources; the case-study template renders an access-restricted note instead of an empty resource block. A public repository's existing Git history is not a secrecy boundary, so review history before publishing any branch that previously contained sensitive wording.
