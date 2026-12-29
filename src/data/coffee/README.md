@@ -41,7 +41,7 @@ The photos belong to the roasters. They are published while `SHOW_ROASTER_PHOTOS
 
 ## Roaster logos
 
-The logo at the top right of a card comes from `src/assets/coffee/logos/`. To add one, put a small square `.webp` there and add the roaster's name to `logos.ts`, spelled as in the bean file. A roaster without a logo shows none.
+The logo at the top right of a card comes from `src/assets/coffee/logos/`. To add one, put a transparent `.webp` with a dark outline there, about 160 px high, and add the roaster's name to `logos.ts`, spelled as in the bean file. A roaster without a logo shows none.
 
 ## First-time setup
 

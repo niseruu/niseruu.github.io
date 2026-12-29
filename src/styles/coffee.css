@@ -57,7 +57,7 @@
 .coffee-photo > strong,
 .coffee-photo > span { position: absolute; top: 0; left: 0; background: var(--ink); padding: .4rem .7rem; color: var(--paper); font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
 .coffee-photo > strong.is-rated { background: var(--signal); color: var(--ink); font-family: var(--font-display); font-size: 1.1rem; font-variation-settings: "wdth" 125,"wght" 850; letter-spacing: 0; }
-.coffee-photo > .coffee-logo { position: absolute; top: 0; right: 0; width: 3rem; height: 3rem; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); background: #fff; padding: .35rem; object-fit: contain; }
+.coffee-photo > .coffee-logo { position: absolute; top: .5rem; right: .5rem; width: auto; max-width: 7.25rem; height: auto; max-height: 5rem; pointer-events: none; }
 .coffee-photo > span { top: auto; right: 0; bottom: 0; left: auto; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .coffee-placeholder {
   display: grid;
