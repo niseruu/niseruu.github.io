@@ -5,7 +5,7 @@ import flavours from "../../data/coffee/note-similarity.json" with { type: "json
 import type { Aspect, Bean, Feature, MatchSettings, Rating, Weights } from "./types";
 
 type Features = { t: number[]; p: number[] | null; m: number | null; c: string | null; x: string | null };
-type Learned = { id: string; name: string; f: Features; r: Record<Aspect, number>; s: number };
+type Learned = { id: string; name: string; notes: string; f: Features; r: Record<Aspect, number>; s: number };
 type Candidate = { mix: number[]; signal: number; chol: number[][]; total: number[]; aspects: Record<Aspect, number[]>; spread: number; weight: number };
 export type Model = { rated: Learned[]; candidates: Candidate[]; share: Record<Feature, number> };
 export type Confidence = "Low" | "Medium" | "High";
@@ -148,15 +148,15 @@ const dot = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * b[i]
  * are only the starting guess for the mix, but ×0 leaves a feature out.
  */
 export const learn = (rows: Rating[], beans: Bean[], W: Weights, M: MatchSettings): Model => {
-  const groups: Record<string, { name: string; f: Features; r: Record<Aspect, number>[] }> = {};
+  const groups: Record<string, { name: string; notes: string; f: Features; r: Record<Aspect, number>[] }> = {};
   for (const d of rows.filter(isFull)) {
     const b = beans.find((x) => x.id === d.bean);
     const key = b ? b.id : "log-" + d.name.toLowerCase();
-    (groups[key] ??= { name: b?.name ?? d.name, f: feat(b ?? { notes: d.bag, process: d.process, roaster: d.roaster }), r: [] }).r.push(d.r);
+    (groups[key] ??= { name: b?.name ?? d.name, notes: (b ? b.notes : d.bag) ?? "", f: feat(b ?? { notes: d.bag, process: d.process, roaster: d.roaster }), r: [] }).r.push(d.r);
   }
   const rated = Object.entries(groups).map(([id, g]) => {
     const r = average(g.r);
-    return { id, name: g.name, f: g.f, r, s: score({ r }, W) };
+    return { id, name: g.name, notes: g.notes, f: g.f, r, s: score({ r }, W) };
   });
   const model: Model = { rated, candidates: [], share: { notes: 0, process: 0, masl: 0, origin: 0, roaster: 0 } };
   if (rated.length < 2) return model;
@@ -201,6 +201,32 @@ export const FROM_MEDIUM = 20;
 export const FROM_HIGH = 40;
 export const confidenceOf = (miss: number, rated: number): Confidence =>
   rated >= FROM_HIGH && miss <= 0.42 ? "High" : rated >= FROM_MEDIUM && miss <= 0.5 ? "Medium" : "Low";
+
+/**
+ * The bag notes that go with my best scores. Each note gets the average of how far above or below my usual
+ * score its coffees landed, counting similar notes a little. The 1 keeps a note I met only once from winning
+ * easily. Near-twins count as one, and notes below my average never show.
+ */
+export const favouriteNotes = ({ rated }: Model, count = 4) => {
+  const usual = rated.reduce((sum, x) => sum + x.s, 0) / rated.length;
+  const seen = new Map<number, { name: string; flavour: number[]; lift: number }>();
+  for (const note of rated.flatMap((x) => x.notes.split(","))) {
+    const flavour = flavoursOf(note);
+    if (!flavour.length || seen.has(flavour[0])) continue;
+    let sum = 0, weight = 1;
+    for (const x of rated) {
+      const near = Math.max(0, ...x.f.t.map((other) => notesAlike(flavour, [other]) ?? 0)) ** 4;
+      sum += near * (x.s - usual);
+      weight += near;
+    }
+    seen.set(flavour[0], { name: note.trim(), flavour, lift: sum / weight });
+  }
+  const picked: { name: string; flavour: number[] }[] = [];
+  for (const note of [...seen.values()].filter((x) => x.lift > 0.01).sort((a, b) => b.lift - a.lift)) {
+    if (picked.length < count && picked.every((x) => (notesAlike(x.flavour, note.flavour) ?? 0) < 0.8)) picked.push(note);
+  }
+  return picked.map((x) => x.name);
+};
 
 export const guess = (b: Bean, { rated, candidates, share }: Model): Guess | null => {
   if (!candidates.length) return null;

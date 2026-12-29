@@ -2,7 +2,7 @@ import { html, paint } from "./html";
 import type { Markup } from "./html";
 import {
   ASPECTS, DEFAULT_MATCH, DEFAULT_WEIGHTS, FEATURES, FROM_HIGH, FROM_MEDIUM,
-  biggestPack, flipBitter, guess, isFull, learn, packs, score, topAltitude, unitPrice,
+  biggestPack, favouriteNotes, flipBitter, guess, isFull, learn, packs, score, topAltitude, unitPrice,
 } from "./match";
 import type { Guess, Model } from "./match";
 import { roasterLogos } from "../../data/coffee/logos";
@@ -142,6 +142,9 @@ export class CoffeeView {
       "A bean scores high when it resembles coffees I scored high: tasting notes are compared by flavour, so raspberry counts as close to strawberry and far from chocolate. "
       + "My ratings also decide whether notes, process, altitude, country or roaster matters most. "
       + `Confidence is Low until I have rated ${FROM_MEDIUM} coffees, and High needs at least ${FROM_HIGH}. After that it depends on how many similar coffees I have rated, and how well they agree. My own score always replaces a prediction.`;
+    const favourites = favouriteNotes(model);
+    this.find("favourite-notes").hidden = !favourites.length;
+    paint(this.find("favourite-notes").querySelector("ul")!, favourites.map((note) => html`<li>${note}</li>`));
     const settings = this.root.querySelector("#match-settings");
     if (settings) paint(settings, FEATURES.map(([id, label]) => html`<li>${label} ×${match[id]}</li>`));
     const aspects = this.root.querySelector("#weight-settings");

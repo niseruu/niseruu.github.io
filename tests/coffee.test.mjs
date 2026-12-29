@@ -12,7 +12,7 @@ import * as rating from "../functions/api/coffee/ratings/[id].js";
 import * as settings from "../functions/api/coffee/settings/[key].js";
 import * as beanRoute from "../functions/api/coffee/beans/[id].js";
 import { createSessionCookie } from "../server/coffee/auth.js";
-import { ASPECTS, confidenceOf, flavoursOf, flipBitter, guess, learn, notesAlike, score } from "../src/scripts/coffee/match.ts";
+import { ASPECTS, confidenceOf, favouriteNotes, flavoursOf, flipBitter, guess, learn, notesAlike, score } from "../src/scripts/coffee/match.ts";
 
 const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const beans = readdirSync(new URL("../src/data/coffee/beans/", import.meta.url))
@@ -236,6 +236,21 @@ test("confidence drops when similar coffees disagree, and needs enough ratings",
   assert.equal(mixed.confidence, "Low");
   assert.ok(mixed.miss > sure.miss);
   assert.deepEqual([[0.3, 19], [0.3, 20], [0.3, 40], [0.45, 40], [0.6, 90]].map(([miss, rated]) => confidenceOf(miss, rated)), ["Low", "Medium", "High", "Medium", "Low"]);
+});
+
+test("favourite notes come from the coffees I scored high", () => {
+  const { weights, match } = seedSettings;
+  const cups = [["Strawberry, Sugarcane", 4.5], ["STRAWBERRY, Apple", 4.4], ["Nectarine, Peach", 4.2], ["Jasmine, Sugarcane", 2.5], ["Cocoa Nibs", 2.8]];
+  const rows = cups.map(([bag, value], i) => ({ bean: "", name: `cup ${i}`, bag, r: flat(value) }));
+  const notes = (list) => favouriteNotes(learn(list, [], weights, match));
+  const picked = notes(rows);
+  assert.equal(picked[0], "Strawberry");
+  assert.ok(picked.includes("Apple") && picked.length <= 4);
+  assert.ok(!picked.some((note) => ["Jasmine", "Cocoa Nibs", "Sugarcane"].includes(note)), String(picked));
+  assert.deepEqual(notes([]), []);
+  assert.deepEqual(notes(rows.slice(0, 1)), [], "one coffee is no preference yet");
+  const flipped = notes(rows.map((row, i) => ({ ...row, r: flat(i > 2 ? 4.5 : 2.5) })));
+  assert.ok(flipped.includes("Jasmine") && !flipped.includes("Strawberry"), "changes with the ratings");
 });
 
 test("every bean note has a flavour, and similar flavours score higher", () => {

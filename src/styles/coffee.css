@@ -9,8 +9,11 @@
 .archive-section.coffee-section { padding-block: clamp(1.5rem,3vw,2.5rem) clamp(3rem,6vw,5rem); }
 
 /* Disclaimer */
-.coffee-disclaimer { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin-bottom: 1.5rem; background: #d0021b; padding: .7rem 1rem; color: #fff; }
+.coffee-disclaimer { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; margin-bottom: 1.5rem; background: #d0021b; padding: .7rem 1rem; color: #fff; }
 .coffee-disclaimer strong { font-family: var(--font-display); font-size: 1.15rem; font-variation-settings: "wdth" 125,"wght" 850; letter-spacing: -.02em; line-height: 1.2; text-transform: uppercase; }
+.coffee-disclaimer > div:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .6rem; font-size: .9rem; }
+.coffee-disclaimer ul { display: flex; flex-wrap: wrap; gap: .4rem; }
+.coffee-disclaimer li { background: #fff; padding: .15rem .55rem; color: #a80016; font-weight: 700; }
 .coffee-disclaimer p { font-size: .9rem; line-height: 1.4; }
 
 /* Fields */

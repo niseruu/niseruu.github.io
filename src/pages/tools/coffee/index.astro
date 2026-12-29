@@ -26,6 +26,7 @@ const roasters = new Set(beans.map((bean) => bean.roaster)).size;
   <section class="archive-section coffee-section" data-coffee data-photos={JSON.stringify(publishedPhotos)}>
     <aside class="coffee-disclaimer" aria-label="Disclaimer">
       <strong>My preference</strong>
+      <div id="favourite-notes" hidden><span>Notes I rate highest:</span><ul></ul></div>
       <p>Every score is my own taste, not a verdict on the coffee or the roaster.</p>
     </aside>
     <div class="coffee-filters">
