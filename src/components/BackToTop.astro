@@ -1,0 +1,28 @@
+<button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" hidden>
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" /></svg>
+</button>
+
+<script>
+  // Listens on the window and document, so it keeps working when Astro swaps the page.
+  const update = () => {
+    const button = document.querySelector<HTMLElement>("[data-back-to-top]");
+    if (button) button.hidden = window.scrollY < window.innerHeight * 1.5;
+  };
+  document.addEventListener("click", (event) => {
+    if (!(event.target as Element).closest("[data-back-to-top]")) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The button hides at the top, so hand keyboard focus to the content first.
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
+  });
+  window.addEventListener("scroll", update, { passive: true });
+  document.addEventListener("astro:page-load", update);
+</script>
+
+<style>
+  .back-to-top { position: fixed; z-index: 85; right: clamp(.9rem,2vw,1.5rem); bottom: calc(clamp(.9rem,2vw,1.5rem) + env(safe-area-inset-bottom)); display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid var(--ink); border-radius: 0; background: var(--signal); color: var(--ink); cursor: pointer; transition: background .2s ease,color .2s ease; }
+  .back-to-top[hidden] { display: none; }
+  .back-to-top:hover { background: var(--ink); color: var(--signal); }
+  .back-to-top:focus-visible { outline: 3px solid var(--ink); }
+  @media print { .back-to-top { display: none; } }
+</style>

@@ -4,14 +4,14 @@
 .coffee-section ul, .coffee-section ol { margin: 0; padding: 0; list-style: none; }
 .coffee-section :focus-visible { box-shadow: 0 0 0 1px var(--ink); outline-offset: 2px; }
 
-.archive-hero.coffee-hero { min-height: max(30rem,62svh); }
+.archive-hero.coffee-hero { min-height: max(26rem,50svh); }
 .coffee-hero .archive-hero-meta a:hover { background: var(--signal); }
-.archive-section.coffee-section { padding-block: clamp(3rem,6vw,5rem); }
+.archive-section.coffee-section { padding-block: clamp(1.5rem,3vw,2.5rem) clamp(3rem,6vw,5rem); }
 
 /* Disclaimer */
-.coffee-disclaimer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem clamp(1.5rem,4vw,3.5rem); margin-bottom: clamp(2rem,4vw,3rem); background: #d0021b; padding: clamp(1.25rem,3vw,2.25rem); color: #fff; }
-.coffee-disclaimer strong { font-family: var(--font-display); font-size: clamp(1.9rem,5vw,4.25rem); font-variation-settings: "wdth" 130,"wght" 850; letter-spacing: -.04em; line-height: .9; text-transform: uppercase; }
-.coffee-disclaimer p { flex: 1 1 17rem; max-width: 34rem; font-size: 1rem; line-height: 1.5; }
+.coffee-disclaimer { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin-bottom: 1.5rem; background: #d0021b; padding: .7rem 1rem; color: #fff; }
+.coffee-disclaimer strong { font-family: var(--font-display); font-size: 1.15rem; font-variation-settings: "wdth" 125,"wght" 850; letter-spacing: -.02em; line-height: 1.2; text-transform: uppercase; }
+.coffee-disclaimer p { font-size: .9rem; line-height: 1.4; }
 
 /* Fields */
 .coffee-field { display: block; min-width: 0; }
@@ -45,7 +45,12 @@
 .coffee-weights { display: flex; flex-wrap: wrap; gap: .4rem; }
 .coffee-weights li { border: 1px solid var(--line); padding: .3rem .6rem; font-size: .72rem; font-weight: 700; }
 .coffee-settings { display: grid; max-width: 44rem; grid-template-columns: repeat(auto-fit,minmax(7.5rem,1fr)); gap: .8rem; }
-.coffee-count { margin-top: 1.4rem !important; border-top: 1px solid var(--line); padding: .8rem 0; font-size: .8rem; font-weight: 700; }
+.coffee-count { margin-top: .6rem !important; border-top: 1px solid var(--line); padding: .8rem 0; font-size: .8rem; font-weight: 700; }
+.coffee-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding-bottom: 1rem; color: #55564f; font-size: .76rem; }
+.coffee-legend span { padding: .15rem .55rem; font-weight: 700; }
+.coffee-legend .is-low, .coffee-photo > strong.is-low { background: #dcdeda; color: var(--ink); }
+.coffee-legend .is-medium, .coffee-photo > strong.is-medium { background: #a5e0b5; color: var(--ink); }
+.coffee-legend .is-high, .coffee-photo > strong.is-high { background: #176b34; color: #fff; }
 .coffee-empty { padding: 2rem 0; }
 
 /* Bean cards */
@@ -57,6 +62,7 @@
 .coffee-card:hover .coffee-photo img:not(.coffee-logo) { transform: scale(1.03); }
 .coffee-photo > strong,
 .coffee-photo > span { position: absolute; top: 0; left: 0; background: var(--ink); padding: .4rem .7rem; color: var(--paper); font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
+.coffee-photo > strong small { display: block; font-size: .66rem; font-weight: 500; }
 .coffee-photo > strong.is-rated { background: var(--signal); color: var(--ink); font-family: var(--font-display); font-size: 1.1rem; font-variation-settings: "wdth" 125,"wght" 850; letter-spacing: 0; }
 .coffee-photo > .coffee-logo { position: absolute; top: .5rem; right: .5rem; width: auto; max-width: 7.25rem; height: auto; max-height: 5rem; pointer-events: none; }
 .coffee-photo > span { top: auto; right: 0; bottom: 0; left: auto; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--paper); color: var(--ink); }
@@ -69,12 +75,13 @@
 }
 .coffee-placeholder b { padding-top: 1.2rem; font-family: var(--font-display); font-size: 4.2rem; font-variation-settings: "wdth" 140,"wght" 900; letter-spacing: -.1em; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--ink); transition: color .3s; }
 .coffee-card:hover .coffee-placeholder b { color: var(--signal); }
-.coffee-card-body { display: flex; flex: 1; flex-direction: column; gap: .7rem; padding: 1rem; }
+.coffee-card-body { display: flex; flex: 1; flex-direction: column; gap: .5rem; padding: 1rem; }
 .coffee-meta { color: #55564f; font-size: .72rem; font-weight: 700; letter-spacing: .02em; overflow-wrap: anywhere; }
 .coffee-card h2 { font-family: var(--font-display); font-size: 1.35rem; font-variation-settings: "wdth" 105,"wght" 820; letter-spacing: -.03em; line-height: 1; overflow-wrap: anywhere; text-transform: uppercase; }
 .coffee-notes { font-weight: 500; }
 .coffee-why { color: #55564f; font-size: .84rem; }
 .coffee-why:empty { display: none; }
+.coffee-quote { display: -webkit-box; overflow: hidden; margin: .2rem 0 0; border-left: .25rem solid var(--signal); padding-left: .6rem; font-size: .9rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .coffee-card dl { border-top: 1px solid var(--line); font-size: .82rem; }
 .coffee-card dl > div { display: grid; grid-template-columns: 5rem minmax(0,1fr); gap: .6rem; border-bottom: 1px solid var(--line); padding: .35rem 0; }
 .coffee-card dt { color: #55564f; }
@@ -90,7 +97,8 @@
 
 /* My tasting notes: a pop-up over the card, so opening it never moves the page */
 /* Only the words and the open pop-up react to the pointer, not the empty rest of the row. */
-.coffee-tasting { position: relative; pointer-events: none; }
+.coffee-popups { position: relative; display: flex; gap: 1.1rem; pointer-events: none; }
+.coffee-tasting { pointer-events: none; }
 .coffee-tasting > * { pointer-events: auto; }
 .coffee-tasting > button { min-height: 2.75rem; border: 0; background: transparent; padding: 0; cursor: help; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4rem; text-transform: uppercase; }
 .coffee-notes-panel { position: absolute; z-index: 5; bottom: 100%; left: -.5rem; right: -.5rem; display: grid; gap: 1rem; visibility: hidden; border: 1px solid var(--ink); border-left: .35rem solid var(--signal); background: var(--paper); box-shadow: 0 .75rem 2rem rgba(25,25,25,.22); padding: 1rem; opacity: 0; transition: opacity .14s ease,visibility .14s; }
@@ -98,7 +106,7 @@
 .is-open > .coffee-notes-panel { visibility: visible; opacity: 1; }
 .is-open > button { background: var(--signal); }
 @media (hover: hover) {
-  .coffee-tasting { margin: .5rem 0 .3rem; }
+  .coffee-popups { margin: .5rem 0 .3rem; }
   .coffee-tasting > button { display: block; min-height: 0; padding-bottom: .45rem; line-height: 1.2; }
   .coffee-tasting:hover > button { background: var(--signal); }
   /* The short delay stops pop-ups flashing while the page scrolls under the pointer. */
@@ -152,6 +160,23 @@
   .coffee-filters > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 40rem) {
+  /* On a phone the photo sits beside the text, so several cards fit on one screen. */
+  .coffee-card { display: grid; grid-template-columns: 7.5rem minmax(0,1fr); }
+  .coffee-photo { display: flex; flex-direction: column; border-right: 1px solid var(--line); border-bottom: 0; }
+  .coffee-photo > strong, .coffee-photo > strong.is-rated { position: static; padding: .4rem .5rem; font-size: .76rem; }
+  .coffee-photo > strong.is-rated { font-size: 1rem; }
+  .coffee-photo > strong { order: -1; }
+  .coffee-photo img:not(.coffee-logo) { flex: none; border-bottom: 1px solid var(--line); }
+  .coffee-photo > .coffee-logo { position: static; align-self: center; margin: .8rem .4rem; max-width: 5.5rem; max-height: 3.5rem; }
+  .coffee-photo > span { position: static; border: 0; font-size: .7rem; }
+  .coffee-placeholder { aspect-ratio: 1; }
+  .coffee-actions .inline-link { gap: .4rem; }
+  .coffee-actions .coffee-button { padding-inline: .6rem; }
+  .coffee-placeholder b { padding: 0; font-size: 2.6rem; }
+  .coffee-card-body { padding: .8rem; }
+  .coffee-card h2 { font-size: 1.15rem; }
+  .coffee-price b { font-size: 1.3rem; }
+  .coffee-notes-panel { left: -8.3rem; }
   .archive-hero.coffee-hero { min-height: 26rem; }
 }
 @media (prefers-reduced-motion: reduce) {

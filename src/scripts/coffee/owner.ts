@@ -228,8 +228,8 @@ export function enableOwner(view: CoffeeView) {
   // Buttons inside the cards
   view.owner = {
     beanActions: (item: Bean, logged: boolean) => html`
-      <button type="button" class="coffee-button is-main" data-rate="${item.id}">${logged ? "Rate again" : "Rate it"}</button>
-      <button type="button" class="coffee-button" data-remove="${item.id}">Remove</button>`,
+      <button type="button" class="coffee-button is-main" data-rate="${item.id}">${logged ? "Rate again" : "Rate it"}</button>`,
+    removeAction: (item: Bean) => html`<button type="button" class="coffee-button" data-remove="${item.id}">Remove bean</button>`,
     ratingActions: (rating: Rating) => html`
       <button type="button" class="coffee-button is-main" data-edit="${rating.id}">${isFull(rating) ? "Edit" : "Rate"}</button>
       <button type="button" class="coffee-button" data-delete="${rating.id}">Delete</button>`,

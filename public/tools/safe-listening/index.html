@@ -175,6 +175,21 @@
   <p class="credit">Built by <a href="https://shafri.pages.dev/" title="M Shafri Syamsuddin, AI Engineer: portfolio and CV">M Shafri Syamsuddin</a> · AI Engineer</p>
   </div>
 
+  <!-- Back to top: added for shafri.pages.dev, not part of Safe-Audio -->
+  <button id="to-top" type="button" aria-label="Back to top" hidden style="position:fixed;z-index:85;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));width:3rem;height:3rem;margin:0;padding:0;border:1px solid #191919;border-radius:0;background:#fffa00;color:#191919;cursor:pointer">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" style="display:block;margin:auto"><path d="M12 20V5M5 12l7-7 7 7" /></svg>
+  </button>
+  <script>
+    (() => {
+      const button = document.getElementById("to-top");
+      const update = () => (button.hidden = scrollY < innerHeight * 1.5);
+      button.addEventListener("click", () =>
+        scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }));
+      addEventListener("scroll", update, { passive: true });
+      update();
+    })();
+  </script>
+
   <script src="curves.js"></script>
   <script src="app.js"></script>
 </body>

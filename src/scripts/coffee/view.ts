@@ -13,6 +13,7 @@ export type State = { ratings: Rating[]; weights: Weights; match: MatchSettings;
 /** Extra controls the owner module adds. Visitors never load that module, so this stays null for them. */
 export type OwnerControls = {
   beanActions: (bean: Bean, logged: boolean) => Markup;
+  removeAction: (bean: Bean) => Markup;
   ratingActions: (rating: Rating) => Markup;
 };
 
@@ -190,6 +191,7 @@ export class CoffeeView {
       <div class="coffee-notes-panel"><div>
         ${this.bars(guessed.r, 1)}
         <p class="coffee-why">A guess from my ratings, not a tasting. ${guessed.confidence} confidence.</p>
+        <p class="coffee-why">Most like ${guessed.top.name}, which I gave ${guessed.top.s.toFixed(2)}.</p>
       </div></div>
     </div>`;
   }
@@ -209,24 +211,38 @@ export class CoffeeView {
     </div>`;
   }
 
-  private beanCard(bean: Bean, mine: number | null, predicted: Guess | null) {
-    const logs = this.logs(bean);
-    const logged = logs.length > 0;
-    const guessed = mine === null ? predicted : null;
-    const badge =
-      mine !== null ? html`<strong class="is-rated">${mine.toFixed(2)} / 5</strong>`
-      : guessed ? html`<strong>Predicted ${guessed.v.toFixed(2)}</strong>`
-      : html`<strong>${logged ? "Needs scores" : "Not rated"}</strong>`;
-    const specs = [
-      ["Process", bean.process],
+  /** Everything a shopper rarely needs, one tap away. */
+  private details(bean: Bean) {
+    const rows = [
       ["Altitude", bean.masl && `${bean.masl} masl`],
       ["Region", bean.region],
       ["Farm", bean.farm],
       ["Producer", bean.producer],
       ["Variety", bean.variety],
+      ...packs(bean).map((pack) => [`${+pack.g} g`, rupiah(pack.p)]),
     ].filter(([, value]) => value);
+    const remove = this.owner?.removeAction(bean);
+    if (!rows.length && !remove) return "";
+    return html`<div class="coffee-tasting">
+      <button type="button" aria-expanded="false">Details</button>
+      <div class="coffee-notes-panel"><div>
+        ${rows.length > 0 && html`<dl>${rows.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`}
+        ${remove && html`<div class="coffee-actions">${remove}</div>`}
+      </div></div>
+    </div>`;
+  }
+
+  private beanCard(bean: Bean, mine: number | null, predicted: Guess | null) {
+    const logs = this.logs(bean);
+    const logged = logs.length > 0;
+    const guessed = mine === null ? predicted : null;
+    // Predictions show 1 decimal and a color for how sure they are. Only my own scores get 2 decimals.
+    const badge =
+      mine !== null ? html`<strong class="is-rated">${mine.toFixed(2)} / 5</strong>`
+      : guessed ? html`<strong class="is-${guessed.confidence.toLowerCase()}">Predicted ~${guessed.v.toFixed(1)}<small>${guessed.confidence} confidence</small></strong>`
+      : html`<strong>${logged ? "Needs scores" : "Not rated"}</strong>`;
+    const said = [...logs].sort((a, b) => b.at - a.at).find((rating) => rating.notes)?.notes;
     const big = biggestPack(bean);
-    const hundred = packs(bean).find((pack) => +pack.g === 100);
     const shop = /^https:\/\//.test(bean.url ?? "") ? bean.url : "";
 
     return html`<li class="coffee-card" data-bean="${bean.id}">
@@ -235,14 +251,16 @@ export class CoffeeView {
         <p class="coffee-meta">${[bean.roaster, bean.series].filter(Boolean).join(" / ")}</p>
         <h2>${bean.name}</h2>
         <p class="coffee-notes">${bean.notes}</p>
-        ${guessed && html`<p class="coffee-why">Most like ${guessed.top.name}, which I gave ${guessed.top.s.toFixed(2)}. ${guessed.confidence} confidence.</p>`}
-        <dl>${specs.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>
-        ${guessed && !logged ? this.expected(guessed) : this.tasting(logs)}
+        ${bean.process && html`<p class="coffee-why">${bean.process}</p>`}
+        ${said && html`<blockquote class="coffee-quote">${said}</blockquote>`}
+        <div class="coffee-popups">
+          ${guessed && !logged ? this.expected(guessed) : this.tasting(logs)}
+          ${this.details(bean)}
+        </div>
         <div class="coffee-price">
           ${big
             ? html`<p><b>${rupiah(unitPrice(bean)!)}</b> per 100 g</p>
-              <p class="coffee-why">${+big.g === 100 ? "Price of the 100 g pack" : `Buying the ${+big.g} g pack at ${rupiah(big.p)}`}</p>
-              ${hundred && hundred !== big && html`<p>100 g pack: <strong>${rupiah(hundred.p)}</strong></p>`}`
+              <p class="coffee-why">${+big.g === 100 ? "Price of the 100 g pack" : `Buying the ${+big.g} g pack at ${rupiah(big.p)}`}</p>`
             : html`<p class="coffee-why">No price listed</p>`}
         </div>
         <div class="coffee-actions">
