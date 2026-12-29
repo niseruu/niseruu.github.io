@@ -12,7 +12,7 @@ import * as rating from "../functions/api/coffee/ratings/[id].js";
 import * as settings from "../functions/api/coffee/settings/[key].js";
 import * as beanRoute from "../functions/api/coffee/beans/[id].js";
 import { createSessionCookie } from "../server/coffee/auth.js";
-import { ASPECTS, flavoursOf, flipBitter, guess, learn, notesAlike, score } from "../src/scripts/coffee/match.ts";
+import { ASPECTS, confidenceOf, flavoursOf, flipBitter, guess, learn, notesAlike, score } from "../src/scripts/coffee/match.ts";
 
 const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const beans = readdirSync(new URL("../src/data/coffee/beans/", import.meta.url))
@@ -192,21 +192,50 @@ test("the migrated data gives the expected scores", () => {
   assert.deepEqual(scores, { "gayo-apple-cider": "4.2", "nir-lunamova": "3.6", "koke-shalaye": "3.0", "nir-peach-infused": "2.8" });
 });
 
+const flat = (value) => ({ sweet: value, fruit: value, aroma: value, acid: value, clean: value });
+
 test("predictions come only from ratings of similar coffees", () => {
   const { weights, match } = seedSettings;
   const bean = (id, notes) => ({ id, name: id, roaster: "x", process: "Washed", masl: "1500", region: "Aceh", notes });
   const catalog = [bean("berry", "Strawberry, Raspberry"), bean("choco", "Dark Chocolate, Cocoa Nibs"), bean("new-berry", "Blackberry, Blueberries"), bean("new-choco", "Milk Chocolate, Cacao")];
-  const rated = (id, value) => ({ bean: id, name: id, r: { sweet: value, fruit: value, aroma: value, acid: value, clean: value } });
-  const predict = (id, berry, choco) => guess(catalog.find((item) => item.id === id), learn([rated("berry", berry), rated("choco", choco)], catalog, weights), match, weights);
+  const rated = (id, value) => ({ bean: id, name: id, r: flat(value) });
+  const predict = (id, berry, choco) => guess(catalog.find((item) => item.id === id), learn([rated("berry", berry), rated("choco", choco)], catalog, weights, match));
 
-  assert.ok(predict("new-berry", 5, 1).v > 3.3 && predict("new-choco", 5, 1).v < 2.7);
-  assert.ok(predict("new-berry", 1, 5).v < 2.7 && predict("new-choco", 1, 5).v > 3.3, "liking chocolate is learned from ratings alone");
+  assert.ok(predict("new-berry", 5, 1).v > predict("new-choco", 5, 1).v + 0.3);
+  assert.ok(predict("new-choco", 1, 5).v > predict("new-berry", 1, 5).v + 0.3, "liking chocolate is learned from ratings alone");
   assert.equal(predict("new-berry", 5, 1).top.id, "berry");
   const { v, r } = predict("new-berry", 4, 2);
   assert.ok(Math.abs(v - score({ r }, weights)) < 1e-9, "the aspects add up to the score");
   // Settings saved before dislikes were removed must not change anything.
-  const model = learn(seedRatings, beans, weights);
-  for (const item of beans) assert.deepEqual(guess(item, model, { ...match, dislikes: { tea: 5 } }, weights), guess(item, model, match, weights));
+  const model = learn(seedRatings, beans, weights, match);
+  const old = learn(seedRatings, beans, weights, { ...match, dislikes: { tea: 5 } });
+  for (const item of beans) assert.deepEqual(guess(item, old), guess(item, model));
+  assert.equal(guess(beans[0], learn([], beans, weights, match)), null);
+  const off = learn(seedRatings, beans, weights, { notes: 0, process: 0, masl: 0, origin: 0, roaster: 0 });
+  assert.ok(Math.abs(guess(beans[0], off).v - guess(beans[50], off).v) < 1e-9, "with everything at ×0 every bean gets the average");
+});
+
+test("the ratings decide what matters, and the prediction improves", () => {
+  const { weights, match } = seedSettings;
+  const taste = (item) => (/anaerob|macerat|nitro/i.test(item.process ?? "") ? 4.6 : 2.8);
+  const rows = beans.filter((_, i) => i % 5 < 3).map((item) => ({ bean: item.id, name: item.name, r: flat(taste(item)) }));
+  const model = learn(rows, beans, weights, match);
+  assert.ok(rows.length >= 50 && model.share.process > 0.6, `process share ${model.share.process}`);
+  const rest = beans.filter((_, i) => i % 5 >= 3);
+  const miss = (value) => rest.reduce((sum, item) => sum + Math.abs(value(item) - taste(item)), 0) / rest.length;
+  const average = rows.reduce((sum, row) => sum + row.r.sweet, 0) / rows.length;
+  assert.ok(miss((item) => guess(item, model).v) < miss(() => average) * 0.75);
+});
+
+test("confidence drops when similar coffees disagree, and needs enough ratings", () => {
+  const { weights, match } = seedSettings;
+  const rows = (spread) => beans.slice(0, 60).map((item, i) => ({ bean: item.id, name: item.name, r: flat(i % 2 ? 3.6 + spread : 3.6 - spread) }));
+  const sure = guess(beans[80], learn(rows(0.1), beans, weights, match));
+  const mixed = guess(beans[80], learn(rows(1.2), beans, weights, match));
+  assert.equal(sure.confidence, "High");
+  assert.equal(mixed.confidence, "Low");
+  assert.ok(mixed.miss > sure.miss);
+  assert.deepEqual([[0.3, 19], [0.3, 20], [0.3, 40], [0.45, 40], [0.6, 90]].map(([miss, rated]) => confidenceOf(miss, rated)), ["Low", "Medium", "High", "Medium", "Low"]);
 });
 
 test("every bean note has a flavour, and similar flavours score higher", () => {

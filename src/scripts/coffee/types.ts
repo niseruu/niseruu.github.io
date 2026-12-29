@@ -1,5 +1,5 @@
 export type Aspect = "sweet" | "fruit" | "aroma" | "acid" | "clean";
-export type Feature = "notes" | "process" | "masl" | "origin";
+export type Feature = "notes" | "process" | "masl" | "origin" | "roaster";
 
 export type Bean = {
   id: string;

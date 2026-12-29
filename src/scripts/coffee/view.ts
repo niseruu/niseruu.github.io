@@ -1,10 +1,10 @@
 import { html, paint } from "./html";
 import type { Markup } from "./html";
 import {
-  ASPECTS, DEFAULT_MATCH, DEFAULT_WEIGHTS, FEATURES,
+  ASPECTS, DEFAULT_MATCH, DEFAULT_WEIGHTS, FEATURES, FROM_HIGH, FROM_MEDIUM,
   biggestPack, flipBitter, guess, isFull, learn, packs, score, topAltitude, unitPrice,
 } from "./match";
-import type { Guess } from "./match";
+import type { Guess, Model } from "./match";
 import { roasterLogos } from "../../data/coffee/logos";
 import type { Aspect, Bean, MatchSettings, Rating, Weights } from "./types";
 
@@ -34,6 +34,7 @@ export class CoffeeView {
   readonly root: HTMLElement;
   private readonly catalog: Bean[];
   private readonly photos: Set<string>;
+  private learned: { key: string; model: Model; guesses: Map<string, Guess | null> } | null = null;
 
   constructor(root: HTMLElement, catalog: Bean[], photos: string[]) {
     this.root = root;
@@ -72,6 +73,18 @@ export class CoffeeView {
     return scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
   }
 
+  /** Predictions for every unrated bean, redone only when a rating or setting changes, not on each search. */
+  private predict() {
+    const { ratings, weights, match, removed } = this.state;
+    const key = JSON.stringify([ratings, weights, match, removed]);
+    if (this.learned?.key !== key) {
+      const model = learn(ratings, this.beans, weights, match);
+      const unrated = this.beans.filter((bean) => this.myScore(bean) === null);
+      this.learned = { key, model, guesses: new Map(unrated.map((bean) => [bean.id, guess(bean, model)])) };
+    }
+    return this.learned;
+  }
+
   private fillSelect(id: string, values: (string | undefined)[]) {
     const element = this.select(id);
     const current = element.value;
@@ -82,10 +95,10 @@ export class CoffeeView {
   }
 
   private drawBeans() {
-    const { ratings, weights, match } = this.state;
+    const { weights, match } = this.state;
     const beans = this.beans;
-    const model = learn(ratings, beans, weights);
-    const guesses = new Map(beans.map((bean) => [bean.id, guess(bean, model, match, weights)]));
+    const { model, guesses } = this.predict();
+    const learnedFrom = model.rated.length;
     const mine = new Map(beans.map((bean) => [bean.id, this.myScore(bean)]));
     const fit = (bean: Bean) => mine.get(bean.id) ?? guesses.get(bean.id)?.v ?? -1;
 
@@ -123,11 +136,12 @@ export class CoffeeView {
       (this.online ? `, ${ratedCount} rated` : ". Scores can't be loaded right now.") +
       (visible.length < beans.length ? ` / showing ${visible.length}` : "");
     this.find("match-explainer").textContent =
-      (model.length < 2
+      (learnedFrom < 2
         ? "Once two coffees are rated, every other bean gets a predicted score. "
-        : `Learned from ${model.length} rated coffees, and recalculated each time I rate one. `) +
+        : `Learned from ${learnedFrom} rated coffees, and recalculated each time I rate one. `) +
       "A bean scores high when it resembles coffees I scored high: tasting notes are compared by flavour, so raspberry counts as close to strawberry and far from chocolate. "
-      + "Confidence is low when I have rated little that is similar, and the prediction then stays near my average. My own score always replaces it.";
+      + "My ratings also decide whether notes, process, altitude, country or roaster matters most. "
+      + `Confidence is Low until I have rated ${FROM_MEDIUM} coffees, and High needs at least ${FROM_HIGH}. After that it depends on how many similar coffees I have rated, and how well they agree. My own score always replaces a prediction.`;
     const settings = this.root.querySelector("#match-settings");
     if (settings) paint(settings, FEATURES.map(([id, label]) => html`<li>${label} ×${match[id]}</li>`));
     const aspects = this.root.querySelector("#weight-settings");

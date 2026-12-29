@@ -54,7 +54,7 @@ const roasters = new Set(beans.map((bean) => bean.roaster)).size;
       <summary>How best match works</summary>
       <div>
         <p id="match-explainer"></p>
-        <p>How much each thing counts:</p>
+        <p>The starting guess for how much each thing counts. My ratings take over from there, and ×0 leaves it out.</p>
         <ul class="coffee-weights" id="match-settings"></ul>
         <p>My score is the weighted average of five aspects, each scored 1 to 5, with decimals where I want them. A 5.01 to 5.99 is for something beyond a 5. Bitterness is flipped first, so a less bitter coffee scores higher. ×0 leaves an aspect out.</p>
         <ul class="coffee-weights" id="weight-settings"></ul>

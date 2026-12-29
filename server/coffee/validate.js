@@ -1,5 +1,5 @@
 export const ASPECTS = ["sweet", "fruit", "aroma", "acid", "clean"];
-export const MATCH_FEATURES = ["notes", "process", "masl", "origin"];
+export const MATCH_FEATURES = ["notes", "process", "masl", "origin", "roaster"];
 
 const TEXT_LIMITS = { roaster: 80, process: 80, notes: 1500, bag: 200, recipe: 200 };
 const CHOICES = {
