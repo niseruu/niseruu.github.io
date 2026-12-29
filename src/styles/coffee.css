@@ -50,7 +50,7 @@
 
 /* Bean cards */
 .coffee-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,17.5rem),1fr)); gap: 1.25rem; }
-.coffee-card { position: relative; display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); background: var(--paper); transition: border-color .2s ease; }
+.coffee-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); background: var(--paper); transition: border-color .2s ease; }
 .coffee-card:hover { border-color: var(--ink); }
 .coffee-photo { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--panel); }
 .coffee-photo img:not(.coffee-logo) { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 82%; transition: transform .7s cubic-bezier(.22,1,.36,1); }
@@ -88,10 +88,20 @@
 .coffee-button.is-main { background: var(--signal); }
 .coffee-button:hover { background: var(--ink); color: var(--paper); }
 
-/* My tasting notes, inside a rated card */
-.coffee-card .coffee-tasting { margin: 0; }
-.coffee-tasting > div { display: grid; gap: .7rem; }
-.coffee-tasting > div + div { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+/* My tasting notes: a pop-up over the card, so opening it never moves the page */
+.coffee-tasting { position: relative; }
+.coffee-tasting > button { min-height: 2.75rem; border: 0; background: transparent; padding: 0; cursor: help; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4rem; text-transform: uppercase; }
+.coffee-notes-panel { position: absolute; z-index: 5; bottom: 100%; left: -.5rem; right: -.5rem; display: grid; gap: 1rem; visibility: hidden; border: 1px solid var(--ink); border-left: .35rem solid var(--signal); background: var(--paper); box-shadow: 0 .75rem 2rem rgba(25,25,25,.22); padding: 1rem; opacity: 0; transition: opacity .14s ease,visibility .14s; }
+.is-below > .coffee-notes-panel { top: 100%; bottom: auto; }
+.is-open > .coffee-notes-panel { visibility: visible; opacity: 1; }
+.is-open > button { background: var(--signal); }
+@media (hover: hover) {
+  .coffee-tasting:hover > button { background: var(--signal); }
+  /* The short delay stops pop-ups flashing while the page scrolls under the pointer. */
+  .coffee-tasting:hover > .coffee-notes-panel { z-index: 6; visibility: visible; opacity: 1; transition-delay: .12s; }
+}
+.coffee-notes-panel > div { display: grid; gap: .7rem; }
+.coffee-notes-panel > div + div { border-top: 1px solid var(--line); padding-top: 1rem; }
 .coffee-bars { display: grid; gap: .35rem; font-size: .8rem; }
 .coffee-bars li { display: grid; grid-template-columns: 6.5rem minmax(0,1fr) 1ch; align-items: center; gap: .6rem; }
 .coffee-bars i { height: .5rem; background: linear-gradient(var(--ink) 0 0) left / var(--value) 100% no-repeat var(--panel); }

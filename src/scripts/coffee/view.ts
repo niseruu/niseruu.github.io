@@ -42,11 +42,7 @@ export class CoffeeView {
     for (const id of ["bean-search", "bean-roaster", "bean-process", "bean-rated", "bean-sort"]) {
       this.find(id).addEventListener("input", () => this.drawBeans());
     }
-    // Runs before the browser paints, so opening notes never flashes a stretched row.
-    const list = this.find("bean-list");
-    const settle = () => this.settleColumns(list);
-    new MutationObserver(settle).observe(list, { childList: true, subtree: true, attributeFilter: ["open"] });
-    new ResizeObserver(settle).observe(list);
+    this.watchNotes();
   }
 
   find<T extends HTMLElement = HTMLElement>(id: string) {
@@ -141,24 +137,32 @@ export class CoffeeView {
     paint(this.find("bean-list"), visible.map((bean) => this.beanCard(bean, mine.get(bean.id) ?? null, guesses.get(bean.id) ?? null)));
   }
 
-  /**
-   * Opened notes push down only the cards below them in the same column. The negative margin keeps
-   * the extra height out of the grid row, so the neighbours don't stretch.
-   */
-  private settleColumns(list: HTMLElement) {
-    const pushed: number[] = Array(getComputedStyle(list).gridTemplateColumns.split(" ").length).fill(0);
-    const cards = [...list.children] as HTMLElement[];
-    const extras = cards.map((card) => {
-      const notes = card.querySelector<HTMLDetailsElement>(".coffee-tasting[open]");
-      return notes ? notes.offsetHeight - notes.querySelector("summary")!.offsetHeight : 0;
+  /** Tasting notes pop up on hover (see coffee.css). A click or tap pins them, for touch and keyboard. */
+  private watchNotes() {
+    const place = (notes: HTMLElement) => {
+      const panel = notes.querySelector<HTMLElement>(".coffee-notes-panel")!;
+      notes.classList.toggle("is-below", notes.getBoundingClientRect().top - panel.offsetHeight < 80);
+    };
+    const pin = (target: Element | null) =>
+      this.root.querySelectorAll<HTMLElement>(".coffee-tasting").forEach((notes) => {
+        const open = notes === target;
+        notes.classList.toggle("is-open", open);
+        notes.querySelector("button")!.setAttribute("aria-expanded", String(open));
+      });
+    this.root.addEventListener("pointerover", (event) => {
+      const notes = (event.target as Element).closest<HTMLElement>(".coffee-tasting");
+      if (notes && !notes.contains(event.relatedTarget as Node | null)) place(notes);
     });
-    cards.forEach((card, index) => {
-      const column = index % pushed.length;
-      card.style.top = pushed[column] ? `${pushed[column]}px` : "";
-      card.style.marginBottom = extras[index] ? `${-extras[index]}px` : "";
-      pushed[column] += extras[index];
+    this.root.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      const notes = target.closest<HTMLElement>(".coffee-tasting");
+      if (notes && target.closest(".coffee-notes-panel")) return;
+      if (notes) place(notes);
+      pin(notes?.classList.contains("is-open") ? null : notes);
     });
-    list.style.marginBottom = `${Math.max(...pushed)}px`;
+    this.root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") pin(null);
+    });
   }
 
   private photo(bean: Bean) {
@@ -174,20 +178,19 @@ export class CoffeeView {
     return src && html`<img class="coffee-logo" src="${src}" alt="${bean.roaster} logo" decoding="async" />`;
   }
 
-  /** What I tasted: folded away in the full list, open when only rated beans are shown. */
   private tasting(ratings: Rating[]) {
     if (!ratings.length) return "";
-    return html`<details class="coffee-details coffee-tasting" ${this.value("bean-rated") === "yes" ? "open" : ""}>
-      <summary>My tasting notes</summary>
-      ${ratings.map((rating) => html`<div data-rating="${rating.id}">
+    return html`<div class="coffee-tasting">
+      <button type="button" aria-expanded="false">My tasting notes</button>
+      <div class="coffee-notes-panel">${ratings.map((rating) => html`<div data-rating="${rating.id}">
         ${isFull(rating) && html`<ul class="coffee-bars">${ASPECTS.map(([id, label]) => [label, flipBitter(id, rating.r[id])] as const).map(([label, value]) => html`<li><span>${label}</span><i style="--value:${value * 20}%"></i><b>${value}</b></li>`)}</ul>`}
         ${rating.notes && html`<p class="coffee-say">${rating.notes}</p>`}
         ${rating.recipe && html`<p class="coffee-why">Recipe: ${rating.recipe}</p>`}
         ${rating.again && html`<p class="coffee-why">Buy again: ${rating.again.toLowerCase()}</p>`}
         <p class="coffee-why">${[rating.how, rating.served, rating.price && `Paid ${rupiah(+rating.price)} per 100 g`, niceDate(rating.date)].filter(Boolean).join(" / ")}</p>
         ${this.owner && html`<div class="coffee-actions">${this.owner.ratingActions(rating)}</div>`}
-      </div>`)}
-    </details>`;
+      </div>`)}</div>
+    </div>`;
   }
 
   private beanCard(bean: Bean, mine: number | null, predicted: Guess | null) {
