@@ -257,29 +257,34 @@ export class CoffeeView {
       : html`<strong>${logged ? "Needs scores" : "Not rated"}</strong>`;
     const said = [...logs].sort((a, b) => b.at - a.at).find((rating) => rating.notes)?.notes;
     const big = biggestPack(bean);
+    const mark = roasterLogos[bean.roaster];
     const shop = /^https:\/\//.test(bean.url ?? "") ? bean.url : "";
 
     return html`<li class="coffee-card" data-bean="${bean.id}">
       <div class="coffee-photo">${this.photo(bean)}${this.logo(bean)}${badge}${bean.stock && html`<span>${bean.stock}</span>`}</div>
       <div class="coffee-card-body">
-        <p class="coffee-meta">${[bean.roaster, bean.series].filter(Boolean).join(" / ")}</p>
-        <h2>${bean.name}</h2>
-        <p class="coffee-notes">${bean.notes}</p>
-        ${bean.process && html`<p class="coffee-why">${bean.process}</p>`}
+        <div class="coffee-head">
+          <p class="coffee-meta">${mark && html`<img src="${mark}" alt="" decoding="async" />`}<span>${[bean.roaster, bean.series].filter(Boolean).join(" / ")}</span></p>
+          <h2>${bean.name}</h2>
+          <p class="coffee-notes">${bean.notes}</p>
+          ${bean.process && html`<p class="coffee-why">${bean.process}</p>`}
+        </div>
         ${said && html`<blockquote class="coffee-quote">${said}</blockquote>`}
         <div class="coffee-popups">
           ${guessed && !logged ? this.expected(guessed) : this.tasting(logs)}
           ${this.details(bean)}
         </div>
-        <div class="coffee-price">
-          ${big
-            ? html`<p><b>${rupiah(unitPrice(bean)!)}</b> per 100 g</p>
-              <p class="coffee-why">${+big.g === 100 ? "Price of the 100 g pack" : `Buying the ${+big.g} g pack at ${rupiah(big.p)}`}</p>`
-            : html`<p class="coffee-why">No price listed</p>`}
-        </div>
-        <div class="coffee-actions">
-          ${shop && html`<a class="inline-link" href="${shop}" target="_blank" rel="noopener">Shop page <b>↗</b></a>`}
-          ${this.owner?.beanActions(bean, logged)}
+        <div class="coffee-foot">
+          <div class="coffee-price">
+            ${big
+              ? html`<p><b>${rupiah(unitPrice(bean)!)}</b> per 100 g</p>
+                <p class="coffee-why coffee-pack">${+big.g === 100 ? "Price of the 100 g pack" : `Buying the ${+big.g} g pack at ${rupiah(big.p)}`}</p>`
+              : html`<p class="coffee-why">No price listed</p>`}
+          </div>
+          <div class="coffee-actions">
+            ${shop && html`<a class="inline-link" href="${shop}" target="_blank" rel="noopener"><span>Shop<i> page</i></span> <b>↗</b></a>`}
+            ${this.owner?.beanActions(bean, logged)}
+          </div>
         </div>
       </div>
     </li>`;

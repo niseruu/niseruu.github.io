@@ -76,6 +76,9 @@
 .coffee-placeholder b { padding-top: 1.2rem; font-family: var(--font-display); font-size: 4.2rem; font-variation-settings: "wdth" 140,"wght" 900; letter-spacing: -.1em; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--ink); transition: color .3s; }
 .coffee-card:hover .coffee-placeholder b { color: var(--signal); }
 .coffee-card-body { display: flex; flex: 1; flex-direction: column; gap: .5rem; padding: 1rem; }
+.coffee-head, .coffee-foot { display: contents; }
+.coffee-meta img { display: none; }
+.coffee-foot .inline-link i { font-style: normal; }
 .coffee-meta { color: #55564f; font-size: .72rem; font-weight: 700; letter-spacing: .02em; overflow-wrap: anywhere; }
 .coffee-card h2 { font-family: var(--font-display); font-size: 1.35rem; font-variation-settings: "wdth" 105,"wght" 820; letter-spacing: -.03em; line-height: 1; overflow-wrap: anywhere; text-transform: uppercase; }
 .coffee-notes { font-weight: 500; }
@@ -160,23 +163,32 @@
   .coffee-filters > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 40rem) {
-  /* On a phone the photo sits beside the text, so several cards fit on one screen. */
-  .coffee-card { display: grid; grid-template-columns: 7.5rem minmax(0,1fr); }
-  .coffee-photo { display: flex; flex-direction: column; border-right: 1px solid var(--line); border-bottom: 0; }
-  .coffee-photo > strong, .coffee-photo > strong.is-rated { position: static; padding: .4rem .5rem; font-size: .76rem; }
+  /* On a phone: a small photo with the score under it, the names beside it, and the rest full width. */
+  .coffee-card { display: grid; grid-template-columns: 6.75rem minmax(0,1fr); gap: .7rem .8rem; padding: .8rem; }
+  .coffee-card-body { display: contents; }
+  .coffee-card-body > * { grid-column: 1 / -1; margin: 0; }
+  .coffee-card-body > .coffee-head { display: grid; grid-column: 2; align-content: start; gap: .35rem; }
+  .coffee-photo { align-self: start; border: 1px solid var(--line); }
+  .coffee-photo img:not(.coffee-logo) { display: block; }
+  .coffee-photo > .coffee-logo { display: none; }
+  .coffee-photo > strong, .coffee-photo > span { position: static; display: block; border: 0; padding: .35rem .45rem; font-size: .74rem; letter-spacing: 0; line-height: 1.3; }
+  .coffee-photo > strong small { font-size: .62rem; white-space: nowrap; }
   .coffee-photo > strong.is-rated { font-size: 1rem; }
-  .coffee-photo > strong { order: -1; }
-  .coffee-photo img:not(.coffee-logo) { flex: none; border-bottom: 1px solid var(--line); }
-  .coffee-photo > .coffee-logo { position: static; align-self: center; margin: .8rem .4rem; max-width: 5.5rem; max-height: 3.5rem; }
-  .coffee-photo > span { position: static; border: 0; font-size: .7rem; }
   .coffee-placeholder { aspect-ratio: 1; }
-  .coffee-actions .inline-link { gap: .4rem; }
-  .coffee-actions .coffee-button { padding-inline: .6rem; }
   .coffee-placeholder b { padding: 0; font-size: 2.6rem; }
-  .coffee-card-body { padding: .8rem; }
+  .coffee-meta { display: flex; align-items: center; gap: .45rem; line-height: 1.25; }
+  .coffee-meta img { display: block; flex: none; width: auto; max-width: 2.6rem; height: 1.5rem; object-fit: contain; }
   .coffee-card h2 { font-size: 1.15rem; }
+  .coffee-notes { font-size: .95rem; line-height: 1.35; }
+  .coffee-card .coffee-foot { display: flex; align-items: center; justify-content: space-between; gap: .3rem .5rem; order: 1; }
+  .coffee-card .coffee-popups { order: 2; margin: -.3rem 0 -.5rem; }
+  .coffee-price { margin: 0; padding: 0; line-height: 1.2; }
   .coffee-price b { font-size: 1.3rem; }
-  .coffee-notes-panel { left: -8.3rem; }
+  .coffee-pack, .coffee-foot .inline-link i { display: none; }
+  .coffee-foot .coffee-actions { flex: none; flex-wrap: nowrap; margin-left: auto; }
+  .coffee-foot .inline-link { min-height: 2.75rem; align-items: center; gap: .4rem; margin: 0; border: 0; padding: 0; }
+  .coffee-foot .inline-link span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4rem; }
+  .coffee-foot .coffee-button { padding-inline: .7rem; }
   .archive-hero.coffee-hero { min-height: 26rem; }
 }
 @media (prefers-reduced-motion: reduce) {
