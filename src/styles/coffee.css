@@ -52,12 +52,13 @@
 .coffee-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); background: var(--paper); transition: border-color .2s ease; }
 .coffee-card:hover { border-color: var(--ink); }
 .coffee-photo { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--panel); }
-.coffee-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 82%; transition: transform .7s cubic-bezier(.22,1,.36,1); }
-.coffee-card:hover .coffee-photo img { transform: scale(1.03); }
+.coffee-photo img:not(.coffee-logo) { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 82%; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+.coffee-card:hover .coffee-photo img:not(.coffee-logo) { transform: scale(1.03); }
 .coffee-photo > strong,
 .coffee-photo > span { position: absolute; top: 0; left: 0; background: var(--ink); padding: .4rem .7rem; color: var(--paper); font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
 .coffee-photo > strong.is-rated { background: var(--signal); color: var(--ink); font-family: var(--font-display); font-size: 1.1rem; font-variation-settings: "wdth" 125,"wght" 850; letter-spacing: 0; }
-.coffee-photo > span { right: 0; left: auto; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.coffee-photo > .coffee-logo { position: absolute; top: 0; right: 0; width: 3rem; height: 3rem; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); background: #fff; padding: .35rem; object-fit: contain; }
+.coffee-photo > span { top: auto; right: 0; bottom: 0; left: auto; border-top: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .coffee-placeholder {
   display: grid;
   aspect-ratio: 16 / 9;

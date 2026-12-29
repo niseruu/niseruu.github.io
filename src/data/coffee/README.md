@@ -37,9 +37,11 @@ The page is `/tools/coffee`. Beans are JSON files in this folder. Ratings, setti
 
 ## Photos
 
-The photos belong to the roasters, so `SHOW_ROASTER_PHOTOS` in `config.ts` is off and `src/assets/coffee/*.webp` is ignored by git (this repository is public). While the flag is off, no photo is included in the build.
+The photos belong to the roasters. They are published while `SHOW_ROASTER_PHOTOS` in `config.ts` is `true`. If a roaster asks for theirs to come down, delete those files from `src/assets/coffee/`: the cards fall back to a placeholder. Set the flag to `false` to publish no photo at all.
 
-Once you have permission: remove the `src/assets/coffee/*.webp` line from `.gitignore`, set the flag to `true`, and commit both with the photos.
+## Roaster logos
+
+The logo at the top right of a card comes from `src/assets/coffee/logos/`. To add one, put a small square `.webp` there and add the roaster's name to `logos.ts`, spelled as in the bean file. A roaster without a logo shows none.
 
 ## First-time setup
 

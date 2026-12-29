@@ -1,5 +1,6 @@
 /**
- * The bag photos belong to the roasters. Keep this off until each roaster has said yes.
- * While it is off, no photo is published at all: the cards show a placeholder instead.
+ * The bag photos belong to the roasters. If one asks for theirs to come down, delete those files
+ * from src/assets/coffee/. Set this to false to publish no photo at all: the cards then show a
+ * placeholder instead.
  */
-export const SHOW_ROASTER_PHOTOS: boolean = false;
+export const SHOW_ROASTER_PHOTOS: boolean = true;

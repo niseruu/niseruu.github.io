@@ -7,7 +7,3 @@ dist/
 # Cloudflare local state and local secrets
 .wrangler/
 .dev.vars*
-
-# Roaster photos: kept out of this public repository until permission is confirmed.
-# See src/data/coffee/README.md.
-src/assets/coffee/*.webp

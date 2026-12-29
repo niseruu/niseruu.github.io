@@ -180,3 +180,9 @@ test("roaster photos stay unpublished while the flag is off", { skip: !existsSyn
   if (!/SHOW_ROASTER_PHOTOS: boolean = false/.test(file("src/data/coffee/config.ts"))) return;
   assert.equal(existsSync(new URL("../dist/tools/coffee/img", import.meta.url)), false);
 });
+
+test("every bean photo is published while the flag is on", { skip: !existsSync(new URL("../dist/", import.meta.url)) && "no build" }, () => {
+  if (!/SHOW_ROASTER_PHOTOS: boolean = true/.test(file("src/data/coffee/config.ts"))) return;
+  const missing = beans.filter(({ img }) => img && !existsSync(new URL(`../dist/tools/coffee/img/${img}`, import.meta.url)));
+  assert.deepEqual(missing.map(({ id }) => id), []);
+});

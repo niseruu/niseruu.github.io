@@ -5,6 +5,7 @@ import {
   biggestPack, guess, isFull, learn, packs, score, topAltitude, unitPrice,
 } from "./match";
 import type { Guess } from "./match";
+import { roasterLogos } from "../../data/coffee/logos";
 import type { Aspect, Bean, MatchSettings, Rating, Weights } from "./types";
 
 export type State = { ratings: Rating[]; weights: Weights; match: MatchSettings; removed: Record<string, 1> };
@@ -164,6 +165,11 @@ export class CoffeeView {
     return html`<div class="coffee-placeholder" aria-hidden="true"><b>${initials}</b></div>`;
   }
 
+  private logo(bean: Bean) {
+    const src = roasterLogos[bean.roaster];
+    return src && html`<img class="coffee-logo" src="${src}" alt="${bean.roaster} logo" decoding="async" />`;
+  }
+
   private beanCard(bean: Bean, mine: number | null, predicted: Guess | null) {
     const logged = this.logs(bean).length > 0;
     const guessed = mine === null ? predicted : null;
@@ -185,7 +191,7 @@ export class CoffeeView {
     const shop = /^https:\/\//.test(bean.url ?? "") ? bean.url : "";
 
     return html`<li class="coffee-card" data-bean="${bean.id}">
-      <div class="coffee-photo">${this.photo(bean)}${badge}${bean.stock && html`<span>${bean.stock}</span>`}</div>
+      <div class="coffee-photo">${this.photo(bean)}${this.logo(bean)}${badge}${bean.stock && html`<span>${bean.stock}</span>`}</div>
       <div class="coffee-card-body">
         <p class="coffee-meta">${[bean.roaster, bean.series].filter(Boolean).join(" / ")}</p>
         <h2>${bean.name}</h2>
