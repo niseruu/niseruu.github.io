@@ -122,14 +122,21 @@
 .coffee-form .coffee-details > div { gap: 1.1rem; }
 .coffee-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
 .coffee-pick { min-width: 0; margin: 0; border: 0; padding: 0; }
-.coffee-pick > div { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; border: 1px solid var(--ink); background: var(--paper); }
-.coffee-pick label { position: relative; }
-.coffee-pick label + label { border-left: 1px solid var(--ink); }
-.coffee-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; opacity: 0; }
-.coffee-pick label span { display: grid; min-height: 2.75rem; place-items: center; font-size: .86rem; font-weight: 700; }
-.coffee-pick input:hover + span { background: var(--panel); }
-.coffee-pick input:checked + span { background: var(--signal); }
-.coffee-pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: -4px; }
+.coffee-pick > div { position: relative; display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; border: 1px solid var(--ink); background: var(--paper); }
+.coffee-pick label:not(.coffee-decimals) { position: relative; }
+.coffee-pick label + label:not(.coffee-decimals) { border-left: 1px solid var(--ink); }
+.coffee-pick [type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; opacity: 0; }
+.coffee-pick label > span { display: grid; min-height: 2.75rem; place-items: center; font-size: .86rem; font-weight: 700; }
+.coffee-pick [type="radio"]:hover + span { background: var(--panel); }
+.coffee-pick [type="radio"]:checked + span { background: var(--signal); }
+.coffee-pick [type="radio"]:focus-visible + span { outline: 3px solid var(--ink); outline-offset: -4px; }
+/* The picked button turns into "4.00": the 4 stays, and the decimals can be typed over the grey zeros. */
+.coffee-decimals { position: absolute; top: 0; bottom: 0; left: calc((var(--pick) - 1) * 20%); display: flex; width: calc(20% - 1px); margin-left: 1px; align-items: center; justify-content: center; background: var(--signal); cursor: text; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.coffee-decimals[hidden] { display: none; }
+.coffee-decimals input { width: 1.4rem; height: 100%; border: 0; border-radius: 0; background: transparent; padding: 0; font: inherit; outline: 0; }
+.coffee-pick .coffee-decimals input:is(:focus,:focus-visible) { outline: 0; box-shadow: none; }
+.coffee-decimals:focus-within { outline: 3px solid var(--ink); outline-offset: -4px; }
+.coffee-decimals input::placeholder { color: #6b6b1f; opacity: 1; font-weight: 500; }
 .coffee-pick > p { display: flex; justify-content: space-between; margin-top: .25rem; color: #55564f; font-size: .76rem; }
 .coffee-owner-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: 2rem; background: var(--ink); padding: .4rem .5rem .4rem 1rem; color: var(--signal); font-size: .68rem; font-weight: 700; letter-spacing: .08em; }
 .coffee-owner-bar > div { display: flex; gap: .5rem; }

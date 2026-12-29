@@ -179,8 +179,8 @@ export class CoffeeView {
     return src && html`<img class="coffee-logo" src="${src}" alt="${bean.roaster} logo" decoding="async" />`;
   }
 
-  private bars(scores: Record<Aspect, number>, digits = 0) {
-    return html`<ul class="coffee-bars">${ASPECTS.map(([id, label]) => [label, flipBitter(id, scores[id])] as const).map(([label, value]) => html`<li><span>${label}</span><i style="--value:${value * 20}%"></i><b>${value.toFixed(digits)}</b></li>`)}</ul>`;
+  private bars(scores: Record<Aspect, number>, digits = 2) {
+    return html`<ul class="coffee-bars">${ASPECTS.map(([id, label]) => [label, flipBitter(id, scores[id])] as const).map(([label, value]) => html`<li><span>${label}</span><i style="--value:${value * 20}%"></i><b>${Number.isInteger(value) && digits === 2 ? value : value.toFixed(digits)}</b></li>`)}</ul>`;
   }
 
   /** What I'd probably taste in a coffee I haven't rated, in the same pop-up as my own notes. */

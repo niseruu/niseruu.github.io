@@ -82,8 +82,13 @@ export function parseRating(input) {
   rating.r = {};
   for (const aspect of ASPECTS) {
     const score = scores[aspect] ?? 0;
-    if (!Number.isInteger(score) || score < 0 || score > 5) fail(`"${aspect}" must be a whole number from 1 to 5.`);
-    rating.r[aspect] = score;
+    // 1 to 5.99 on the page. Bitterness is stored flipped (6 minus the score), so "clean" runs from 0.01 to 5.
+    const [low, high] = aspect === "clean" ? [0.01, 5] : [1, 5.99];
+    const rounded = typeof score === "number" ? Math.round(score * 100) / 100 : NaN;
+    if (score !== 0 && !(Math.abs(rounded - score) < 1e-6 && rounded >= low && rounded <= high)) {
+      fail(`"${aspect}" must be from ${low} to ${high}, with at most 2 decimals.`);
+    }
+    rating.r[aspect] = rounded;
   }
   return rating;
 }

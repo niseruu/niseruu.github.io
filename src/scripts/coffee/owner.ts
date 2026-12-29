@@ -34,7 +34,7 @@ async function send(method: string, path: string, body?: unknown) {
 const pick = (name: string, legend: string, values: (string | number)[], ends?: [string, string]) => html`
   <fieldset class="coffee-pick">
     <legend>${legend}</legend>
-    <div>${values.map((value) => html`<label><input type="radio" name="${name}" value="${value}" /><span>${value}</span></label>`)}</div>
+    <div>${values.map((value) => html`<label><input type="radio" name="${name}" value="${value}" /><span>${value}</span></label>`)}${ends && html`<label class="coffee-decimals" hidden><b></b><input name="${name}-decimals" inputmode="numeric" maxlength="2" placeholder="00" aria-label="${legend}: decimals, optional" /></label>`}</div>
     ${ends && html`<p><span>${ends[0]}</span><span>${ends[1]}</span></p>`}
   </fieldset>`;
 
@@ -122,6 +122,17 @@ export function enableOwner(view: CoffeeView) {
   const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   const radio = (name: string) => form.elements.namedItem(name) as RadioNodeList;
   const message = (text: string) => (view.find("form-message").textContent = text);
+  // Each aspect is a whole number from the buttons plus up to 2 optional decimals: 4 and "25" is 4.25.
+  const decimals = (aspect: string) => input(`${aspect}-decimals`);
+  const showDecimals = () => {
+    for (const [aspect] of ASPECTS) {
+      const label = decimals(aspect).parentElement!;
+      label.hidden = !radio(aspect).value;
+      label.firstElementChild!.textContent = `${radio(aspect).value}.`;
+      label.style.setProperty("--pick", radio(aspect).value || "1");
+    }
+  };
+  const readScore = (aspect: string) => (radio(aspect).value ? Number(`${radio(aspect).value}.${decimals(aspect).value || 0}`) : 0);
   let editing = "";
   let bean = "";
 
@@ -142,7 +153,12 @@ export function enableOwner(view: CoffeeView) {
     const data = rating.price && !rating.paid ? { ...rating, paid: rating.price, grams: "100" } : rating;
     for (const field of FIELDS) input(field).value = data[field] ?? "";
     for (const name of Object.keys(CHOICES)) radio(name).value = String(data[name as "how"] ?? "");
-    for (const [aspect] of ASPECTS) radio(aspect).value = String(flipBitter(aspect, data.r?.[aspect] ?? 0) || "");
+    for (const [aspect] of ASPECTS) {
+      const [whole, rest] = flipBitter(aspect, data.r?.[aspect] ?? 0).toFixed(2).split(".");
+      radio(aspect).value = whole === "0" ? "" : whole;
+      decimals(aspect).value = rest === "00" ? "" : rest;
+    }
+    showDecimals();
     form.querySelector("details")!.open = !!(id && (data.bag || data.recipe || data.paid || data.date));
     view.find("form-title").textContent = id ? "Edit coffee" : "Log a coffee";
     view.find("form-save").firstElementChild!.textContent = id ? "Save changes" : "Save coffee";
@@ -157,7 +173,7 @@ export function enableOwner(view: CoffeeView) {
     bean,
     ...Object.fromEntries(FIELDS.map((field) => [field, input(field).value.trim()])),
     ...Object.fromEntries(Object.keys(CHOICES).map((name) => [name, radio(name).value])),
-    r: Object.fromEntries(ASPECTS.map(([aspect]) => [aspect, flipBitter(aspect, Number(radio(aspect).value) || 0)])),
+    r: Object.fromEntries(ASPECTS.map(([aspect]) => [aspect, flipBitter(aspect, readScore(aspect))])),
   }) as Omit<Rating, "id" | "at" | "price">;
 
   const store = (rating: Rating) => {
@@ -171,7 +187,14 @@ export function enableOwner(view: CoffeeView) {
     paint(view.find("form-roasters"), roasters.map((value) => html`<option>${value}</option>`));
   };
 
-  form.addEventListener("input", showPer100);
+  form.addEventListener("input", (event) => {
+    showPer100();
+    const field = event.target as HTMLInputElement;
+    if (field.name.endsWith("-decimals")) field.value = field.value.replace(/\D/g, "");
+    // A new whole number starts without decimals.
+    else if (ASPECTS.some(([aspect]) => aspect === field.name)) decimals(field.name).value = "";
+    showDecimals();
+  });
   view.find("form-clear").addEventListener("click", () => dialog.close());
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

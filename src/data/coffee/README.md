@@ -93,6 +93,8 @@ npm run coffee:preview
 
 The export and the database store bitterness as `clean`, the other way round from the page: `clean` 5 is Bitterness 1.
 
+Ratings live in `coffee_ratings_v2`. The older `coffee_ratings` table is only a copy from before scores had decimals.
+
 **Export JSON** on the page (owner only) downloads the ratings, settings and removed beans. To bring back a removed bean after its Undo button is gone:
 
 ```bash

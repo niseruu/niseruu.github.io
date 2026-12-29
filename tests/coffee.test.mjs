@@ -24,7 +24,7 @@ const seedSettings = JSON.parse(file("src/data/coffee/seed/settings.json"));
 // Just enough of the D1 API, on top of the real migration.
 function database() {
   const sqlite = new DatabaseSync(":memory:");
-  sqlite.exec(file("migrations/0001_coffee_bank.sql"));
+  for (const name of readdirSync(new URL("../migrations/", import.meta.url)).sort()) sqlite.exec(file(`migrations/${name}`));
   const prepare = (sql, values = []) => ({
     bind: (...next) => prepare(sql, next),
     first: async () => sqlite.prepare(sql).get(...values) ?? null,
@@ -144,12 +144,37 @@ test("the owner can add, edit, delete and restore; the server works out the pric
   assert.deepEqual((await (await call(env, "GET", "")).json()).removed, {});
 });
 
+test("scores keep 2 decimals and can go up to 5.99", async () => {
+  const env = makeEnv();
+  const cookie = await session(env);
+  const save = (r) => call(env, "POST", "/ratings", { cookie, body: { ...cup, r: { ...cup.r, ...r } } });
+  const r = { sweet: 5.99, fruit: 4.25, aroma: 1, acid: 5.2, clean: flipBitter("clean", 1.35) };
+  assert.equal(r.clean, 4.65);
+  assert.deepEqual((await (await save(r)).json()).rating.r, r);
+  assert.deepEqual((await (await call(env, "GET", "")).json()).ratings[0].r, r);
+  assert.equal((await save({ clean: flipBitter("clean", 5.99) })).status, 201);
+  for (const bad of [{ sweet: 6 }, { sweet: 0.5 }, { sweet: 4.255 }, { clean: 5.5 }, { sweet: "4" }, { sweet: -1 }, { sweet: null, fruit: true }]) {
+    assert.equal((await save(bad)).status, 400, JSON.stringify(bad));
+  }
+  for (let value = 100; value < 600; value++) assert.equal(flipBitter("clean", flipBitter("clean", value / 100)), value / 100);
+});
+
+test("the decimals migration copies every rating and leaves the old table alone", () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(file("migrations/0001_coffee_bank.sql"));
+  sqlite.exec("INSERT INTO coffee_ratings (id, name, sweet, clean, at) VALUES ('a', 'A', 4, 5, 1), ('b', 'B', 0, 1, 2)");
+  const before = sqlite.prepare("SELECT * FROM coffee_ratings").all();
+  sqlite.exec(file("migrations/0002_decimal_ratings.sql"));
+  assert.deepEqual(sqlite.prepare("SELECT * FROM coffee_ratings_v2").all(), before);
+  assert.deepEqual(sqlite.prepare("SELECT * FROM coffee_ratings").all(), before);
+});
+
 test("invalid writes are refused, and cross-site ones too", async () => {
   const env = makeEnv();
   const cookie = await session(env);
   const bad = [
     "not json", "[]", "null", { ...cup, name: " " }, { ...cup, name: "x".repeat(121) }, { ...cup, name: 5 },
-    { ...cup, r: { sweet: 6 } }, { ...cup, r: { sweet: 2.5 } }, { ...cup, r: { sweet: "4" } },
+    { ...cup, r: { sweet: 6 } }, { ...cup, r: { sweet: 2.555 } }, { ...cup, r: { sweet: "4" } },
     { ...cup, how: "Boiled" }, { ...cup, date: "2026-02-30" }, { ...cup, bean: "../x" }, { ...cup, notes: "x".repeat(20000) },
   ];
   for (const body of bad) assert.equal((await call(env, "POST", "/ratings", { cookie, body })).status, 400, JSON.stringify(body).slice(0, 60));

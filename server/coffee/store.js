@@ -13,7 +13,7 @@ const toRating = (row) => ({
 /** Same shape as the original export: ratings[], settings { weights, match } and removed { id: 1 }. */
 export async function readState(db) {
   const [ratings, settings, removed] = await db.batch([
-    db.prepare("SELECT * FROM coffee_ratings ORDER BY id"),
+    db.prepare("SELECT * FROM coffee_ratings_v2 ORDER BY id"),
     db.prepare("SELECT key, value FROM coffee_settings"),
     db.prepare("SELECT id FROM coffee_removed_beans ORDER BY id"),
   ]);
@@ -30,7 +30,7 @@ export async function saveRating(db, id, rating, at) {
   const updates = [...TEXT, ...ASPECTS].map((column) => `${column} = excluded.${column}`).join(", ");
   const row = await db
     .prepare(
-      `INSERT INTO coffee_ratings (${COLUMNS.join(", ")}) VALUES (${COLUMNS.map(() => "?").join(", ")})
+      `INSERT INTO coffee_ratings_v2 (${COLUMNS.join(", ")}) VALUES (${COLUMNS.map(() => "?").join(", ")})
        ON CONFLICT (id) DO UPDATE SET ${updates}
        RETURNING *`
     )
@@ -40,7 +40,7 @@ export async function saveRating(db, id, rating, at) {
 }
 
 export async function deleteRating(db, id) {
-  const { meta } = await db.prepare("DELETE FROM coffee_ratings WHERE id = ?").bind(id).run();
+  const { meta } = await db.prepare("DELETE FROM coffee_ratings_v2 WHERE id = ?").bind(id).run();
   return meta.changes > 0;
 }
 
