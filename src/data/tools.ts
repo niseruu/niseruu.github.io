@@ -1,5 +1,6 @@
 import type { ImageMetadata } from "astro";
 import safeListeningPreview from "../assets/images/safe-listening-preview.png";
+import coffeeBankPreview from "../assets/images/coffee-bank-preview.png";
 
 export type Tool = {
   name: string;
@@ -21,5 +22,15 @@ export const tools: Tool[] = [
     tags: ["Audio", "Hearing safety", "Vanilla JS"],
     href: "/tools/safe-listening/",
     sourceHref: "https://github.com/niseruu/Safe-Audio",
+  },
+  {
+    name: "Coffee Bank",
+    preview: coffeeBankPreview,
+    previewAlt: "The Coffee Bank: search and filters above a grid of bean cards with scores, predicted matches, origin and price.",
+    description:
+      "Beans from Indonesian roasters with prices per 100 g and my tasting scores. Every bean I haven't tried gets a predicted score, learned from the ones I have.",
+    tags: ["Coffee", "Recommender", "Cloudflare D1"],
+    href: "/tools/coffee/",
+    sourceHref: "https://github.com/niseruu/niseruu.github.io/tree/main/src/pages/tools/coffee",
   },
 ];
