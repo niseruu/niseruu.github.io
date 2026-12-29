@@ -1,3 +1,11 @@
 name = "shafri-portfolio"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-07-17"
+
+# Coffee Bank ratings, settings and removed beans (/api/coffee/*).
+# Replace database_id with the id printed by: npx wrangler@4 d1 create coffee-bank
+[[d1_databases]]
+binding = "COFFEE_DB"
+database_name = "coffee-bank"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
