@@ -32,8 +32,18 @@ The page is `/tools/coffee`. Beans are JSON files in this folder. Ratings, setti
 
 - `id`, `name` and `roaster` are required. Ids use lowercase letters, digits and hyphens. Never change one later: ratings link to it.
 - `family` fills the Process filter, so reuse an existing value where one fits.
-- `notes` is separated by commas. The match prediction reads it, along with `process`, `masl` and `region`.
+- `notes` is separated by commas. The match prediction reads it, along with `process`, `masl` and `region`. If a note is new, see [Tasting notes](#tasting-notes).
 - `packs` holds grams (`g`) and the price in rupiah (`p`).
+
+## Tasting notes
+
+Predictions compare tasting notes by flavour. `notes.json` describes each note in a few words, and `note-similarity.json` holds how alike they are, from 0 to 100. Notes with the same description count as the same flavour. `npm run test:coffee` names any bean note that is missing.
+
+To add one, put it in `notes.json`, describe the flavour (not the word itself), then run this and commit both files. It needs [uv](https://docs.astral.sh/uv/), and downloads a 23 MB text-similarity model the first time. The site never runs the model, it only reads the numbers.
+
+```bash
+npm run coffee:notes
+```
 
 ## Photos
 

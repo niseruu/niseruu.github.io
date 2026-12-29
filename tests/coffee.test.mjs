@@ -12,7 +12,7 @@ import * as rating from "../functions/api/coffee/ratings/[id].js";
 import * as settings from "../functions/api/coffee/settings/[key].js";
 import * as beanRoute from "../functions/api/coffee/beans/[id].js";
 import { createSessionCookie } from "../server/coffee/auth.js";
-import { ASPECTS, flipBitter, guess, learn, score } from "../src/scripts/coffee/match.ts";
+import { ASPECTS, flavoursOf, flipBitter, guess, learn, notesAlike, score } from "../src/scripts/coffee/match.ts";
 
 const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const beans = readdirSync(new URL("../src/data/coffee/beans/", import.meta.url))
@@ -154,26 +154,51 @@ test("invalid writes are refused, and cross-site ones too", async () => {
   ];
   for (const body of bad) assert.equal((await call(env, "POST", "/ratings", { cookie, body })).status, 400, JSON.stringify(body).slice(0, 60));
   assert.equal((await call(env, "PUT", "/settings/weights", { cookie, body: { ...seedSettings.weights, sweet: 4 } })).status, 400);
-  assert.equal((await call(env, "PUT", "/settings/match", { cookie, body: { ...seedSettings.match, dislikes: { nope: 1 } } })).status, 400);
+  assert.equal((await call(env, "PUT", "/settings/match", { cookie, body: { ...seedSettings.match, notes: 9 } })).status, 400);
   assert.equal((await call(env, "PUT", "/settings/constructor", { cookie, body: {} })).status, 404);
   assert.equal((await call(env, "PUT", "/settings/match", { cookie, body: seedSettings.match })).status, 200);
   assert.equal((await call(env, "POST", "/ratings", { cookie, body: cup, headers: { Origin: "https://evil.test" } })).status, 403);
 });
 
-test("the migrated data gives the expected scores and top matches", () => {
+test("the migrated data gives the expected scores", () => {
   assert.equal(beans.length, 97);
   assert.equal(new Set(beans.map((bean) => bean.id)).size, 97);
   const scores = Object.fromEntries(seedRatings.map((entry) => [entry.bean, score(entry, seedSettings.weights).toFixed(1)]));
   assert.deepEqual(scores, { "gayo-apple-cider": "4.2", "nir-lunamova": "3.6", "koke-shalaye": "3.0", "nir-peach-infused": "2.8" });
+});
 
-  const model = learn(seedRatings, beans, seedSettings.weights);
-  const top = beans
-    .filter((bean) => !scores[bean.id])
-    .map((bean) => ({ id: bean.id, value: guess(bean, model, seedSettings.match).v }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 2);
-  assert.deepEqual(top.map(({ id }) => id).sort(), ["fg-indragiri-drive-thermal-shock", "sp-kebun-suket-nitro"]);
-  for (const { value } of top) assert.equal(value.toFixed(1), "4.0");
+test("predictions come only from ratings of similar coffees", () => {
+  const { weights, match } = seedSettings;
+  const bean = (id, notes) => ({ id, name: id, roaster: "x", process: "Washed", masl: "1500", region: "Aceh", notes });
+  const catalog = [bean("berry", "Strawberry, Raspberry"), bean("choco", "Dark Chocolate, Cocoa Nibs"), bean("new-berry", "Blackberry, Blueberries"), bean("new-choco", "Milk Chocolate, Cacao")];
+  const rated = (id, value) => ({ bean: id, name: id, r: { sweet: value, fruit: value, aroma: value, acid: value, clean: value } });
+  const predict = (id, berry, choco) => guess(catalog.find((item) => item.id === id), learn([rated("berry", berry), rated("choco", choco)], catalog, weights), match, weights);
+
+  assert.ok(predict("new-berry", 5, 1).v > 3.3 && predict("new-choco", 5, 1).v < 2.7);
+  assert.ok(predict("new-berry", 1, 5).v < 2.7 && predict("new-choco", 1, 5).v > 3.3, "liking chocolate is learned from ratings alone");
+  assert.equal(predict("new-berry", 5, 1).top.id, "berry");
+  const { v, r } = predict("new-berry", 4, 2);
+  assert.ok(Math.abs(v - score({ r }, weights)) < 1e-9, "the aspects add up to the score");
+  // Settings saved before dislikes were removed must not change anything.
+  const model = learn(seedRatings, beans, weights);
+  for (const item of beans) assert.deepEqual(guess(item, model, { ...match, dislikes: { tea: 5 } }, weights), guess(item, model, match, weights));
+});
+
+test("every bean note has a flavour, and similar flavours score higher", () => {
+  const { index, rows } = JSON.parse(file("src/data/coffee/note-similarity.json"));
+  assert.deepEqual(Object.keys(index), Object.keys(JSON.parse(file("src/data/coffee/notes.json"))), "run npm run coffee:notes");
+  const unknown = beans.flatMap((item) => (item.notes ?? "").split(",")).map((note) => note.trim().toLowerCase()).filter((note) => note && !(note in index));
+  assert.deepEqual([...new Set(unknown)], [], "add these to notes.json, then run npm run coffee:notes");
+  rows.forEach((row, i) => (assert.equal(row.length, rows.length), assert.equal(row[i], 100)));
+
+  const alike = (a, b) => notesAlike(flavoursOf(a), flavoursOf(b));
+  for (const [note, near, far] of [
+    ["raspberry", "cherry", "cocoa nibs"], ["dark chocolate", "caramel", "jasmine"], ["orange", "tangerine", "orange blossom"],
+    ["black tea", "earl grey", "blackcurrant"], ["pineapple", "mango", "apple"], ["prune", "raisin", "green apple"],
+  ]) assert.ok(alike(note, near) > alike(note, far), `${note} is closer to ${near} than to ${far}`);
+  assert.equal(alike("Passionfruit", "Passion Fruit"), 1);
+  assert.deepEqual(flavoursOf("Strawberry  Jam, qwerty"), flavoursOf("strawberry"));
+  assert.equal(alike("qwerty", "strawberry"), null);
 });
 
 test("bitterness reads 5 = bitter, and more of it lowers the score", () => {

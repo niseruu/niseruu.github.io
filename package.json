@@ -15,6 +15,7 @@
     "test:coffee": "node --test tests/coffee.test.mjs",
     "coffee:migrate": "npx wrangler@4 d1 migrations apply coffee-bank",
     "coffee:seed": "node scripts/coffee-seed.mjs",
+    "coffee:notes": "uv run scripts/coffee-notes.py",
     "coffee:preview": "astro build && npx wrangler@4 pages dev"
   },
   "dependencies": {

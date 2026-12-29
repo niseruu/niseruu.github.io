@@ -107,7 +107,7 @@
 .coffee-notes-panel > div { display: grid; gap: .7rem; }
 .coffee-notes-panel > div + div { border-top: 1px solid var(--line); padding-top: 1rem; }
 .coffee-bars { display: grid; gap: .35rem; font-size: .8rem; }
-.coffee-bars li { display: grid; grid-template-columns: 6.5rem minmax(0,1fr) 1ch; align-items: center; gap: .6rem; }
+.coffee-bars li { display: grid; grid-template-columns: 6.5rem minmax(0,1fr) auto; align-items: center; gap: .6rem; }
 .coffee-bars i { height: .5rem; background: linear-gradient(var(--ink) 0 0) left / var(--value) 100% no-repeat var(--panel); }
 .coffee-say { overflow-wrap: anywhere; white-space: pre-line; font-size: .92rem; }
 

@@ -1,6 +1,5 @@
 export const ASPECTS = ["sweet", "fruit", "aroma", "acid", "clean"];
 export const MATCH_FEATURES = ["notes", "process", "masl", "origin"];
-export const NOTE_TAGS = ["tea", "floral", "chocolate", "citrus", "orchard", "berry", "tropical", "sweet", "ferment"];
 
 const TEXT_LIMITS = { roaster: 80, process: 80, notes: 1500, bag: 200, recipe: 200 };
 const CHOICES = {
@@ -100,13 +99,5 @@ function weights(input, keys) {
 
 export const settingParsers = {
   weights: (input) => weights(input, ASPECTS),
-  match: (input) => {
-    const dislikes = input.dislikes ?? {};
-    if (typeof dislikes !== "object" || Array.isArray(dislikes)) fail('"dislikes" must be an object.');
-    for (const [tag, value] of Object.entries(dislikes)) {
-      if (!NOTE_TAGS.includes(tag)) fail("Unknown note in dislikes.");
-      if (typeof value !== "number" || !(value >= 0 && value <= 5)) fail(`"${tag}" must be from 0 to 5.`);
-    }
-    return { ...weights(input, MATCH_FEATURES), dislikes: { ...dislikes } };
-  },
+  match: (input) => weights(input, MATCH_FEATURES),
 };

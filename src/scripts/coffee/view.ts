@@ -6,7 +6,7 @@ import {
 } from "./match";
 import type { Guess } from "./match";
 import { roasterLogos } from "../../data/coffee/logos";
-import type { Bean, MatchSettings, Rating, Weights } from "./types";
+import type { Aspect, Bean, MatchSettings, Rating, Weights } from "./types";
 
 export type State = { ratings: Rating[]; weights: Weights; match: MatchSettings; removed: Record<string, 1> };
 
@@ -84,7 +84,7 @@ export class CoffeeView {
     const { ratings, weights, match } = this.state;
     const beans = this.beans;
     const model = learn(ratings, beans, weights);
-    const guesses = new Map(beans.map((bean) => [bean.id, guess(bean, model, match)]));
+    const guesses = new Map(beans.map((bean) => [bean.id, guess(bean, model, match, weights)]));
     const mine = new Map(beans.map((bean) => [bean.id, this.myScore(bean)]));
     const fit = (bean: Bean) => mine.get(bean.id) ?? guesses.get(bean.id)?.v ?? -1;
 
@@ -125,7 +125,8 @@ export class CoffeeView {
       (model.length < 2
         ? "Once two coffees are rated, every other bean gets a predicted score. "
         : `Learned from ${model.length} rated coffees, and recalculated each time I rate one. `) +
-      "A bean scores high when it resembles coffees I scored high. My own score always replaces the prediction.";
+      "A bean scores high when it resembles coffees I scored high: tasting notes are compared by flavour, so raspberry counts as close to strawberry and far from chocolate. "
+      + "Confidence is low when I have rated little that is similar, and the prediction then stays near my average. My own score always replaces it.";
     const settings = this.root.querySelector("#match-settings");
     if (settings) paint(settings, FEATURES.map(([id, label]) => html`<li>${label} ×${match[id]}</li>`));
     const aspects = this.root.querySelector("#weight-settings");
@@ -178,12 +179,27 @@ export class CoffeeView {
     return src && html`<img class="coffee-logo" src="${src}" alt="${bean.roaster} logo" decoding="async" />`;
   }
 
+  private bars(scores: Record<Aspect, number>, digits = 0) {
+    return html`<ul class="coffee-bars">${ASPECTS.map(([id, label]) => [label, flipBitter(id, scores[id])] as const).map(([label, value]) => html`<li><span>${label}</span><i style="--value:${value * 20}%"></i><b>${value.toFixed(digits)}</b></li>`)}</ul>`;
+  }
+
+  /** What I'd probably taste in a coffee I haven't rated, in the same pop-up as my own notes. */
+  private expected(guessed: Guess) {
+    return html`<div class="coffee-tasting">
+      <button type="button" aria-expanded="false">Predicted taste</button>
+      <div class="coffee-notes-panel"><div>
+        ${this.bars(guessed.r, 1)}
+        <p class="coffee-why">A guess from my ratings, not a tasting. ${guessed.confidence} confidence.</p>
+      </div></div>
+    </div>`;
+  }
+
   private tasting(ratings: Rating[]) {
     if (!ratings.length) return "";
     return html`<div class="coffee-tasting">
       <button type="button" aria-expanded="false">My tasting notes</button>
       <div class="coffee-notes-panel">${ratings.map((rating) => html`<div data-rating="${rating.id}">
-        ${isFull(rating) && html`<ul class="coffee-bars">${ASPECTS.map(([id, label]) => [label, flipBitter(id, rating.r[id])] as const).map(([label, value]) => html`<li><span>${label}</span><i style="--value:${value * 20}%"></i><b>${value}</b></li>`)}</ul>`}
+        ${isFull(rating) && this.bars(rating.r)}
         ${rating.notes && html`<p class="coffee-say">${rating.notes}</p>`}
         ${rating.recipe && html`<p class="coffee-why">Recipe: ${rating.recipe}</p>`}
         ${rating.again && html`<p class="coffee-why">Buy again: ${rating.again.toLowerCase()}</p>`}
@@ -209,7 +225,6 @@ export class CoffeeView {
       ["Producer", bean.producer],
       ["Variety", bean.variety],
     ].filter(([, value]) => value);
-    const lowered = guessed?.why.map((tag) => (tag === "tea" ? "tea or herb" : tag)).join(" and ");
     const big = biggestPack(bean);
     const hundred = packs(bean).find((pack) => +pack.g === 100);
     const shop = /^https:\/\//.test(bean.url ?? "") ? bean.url : "";
@@ -220,9 +235,9 @@ export class CoffeeView {
         <p class="coffee-meta">${[bean.roaster, bean.series].filter(Boolean).join(" / ")}</p>
         <h2>${bean.name}</h2>
         <p class="coffee-notes">${bean.notes}</p>
-        ${guessed && html`<p class="coffee-why">Most like ${guessed.top.name}, which I gave ${guessed.top.s.toFixed(2)}.${lowered && ` Lowered for ${lowered} notes.`}</p>`}
+        ${guessed && html`<p class="coffee-why">Most like ${guessed.top.name}, which I gave ${guessed.top.s.toFixed(2)}. ${guessed.confidence} confidence.</p>`}
         <dl>${specs.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>
-        ${this.tasting(logs)}
+        ${guessed && !logged ? this.expected(guessed) : this.tasting(logs)}
         <div class="coffee-price">
           ${big
             ? html`<p><b>${rupiah(unitPrice(bean)!)}</b> per 100 g</p>

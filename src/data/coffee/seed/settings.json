@@ -10,12 +10,7 @@
     "notes": 3,
     "process": 3,
     "masl": 1,
-    "origin": 1,
-    "dislikes": {
-      "tea": 1.2,
-      "citrus": 0.8,
-      "chocolate": 0.8
-    }
+    "origin": 1
   },
   "removed": {}
 }

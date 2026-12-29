@@ -1,11 +1,12 @@
-// Best match: every rated coffee votes with its score, and votes count more the more alike two
-// coffees are. TAGS, proc, alike, learn and guess are ported unchanged from the original page.
+// Best match: every rated coffee votes with its scores, and votes count more the more alike two
+// coffees are. It learns only from the ratings: no likes or dislikes are set by hand.
+import flavours from "../../data/coffee/note-similarity.json" with { type: "json" };
 import type { Aspect, Bean, Feature, MatchSettings, Rating, Weights } from "./types";
 
-type Vector = Record<string, number>;
-type Features = { id: string; name: string; t: Vector; p: number[] | null; m: number | null; c: string | null };
-type Learned = Features & { s: number };
-export type Guess = { v: number; top: Learned; why: string[] };
+type Features = { id: string; name: string; t: number[]; p: number[] | null; m: number | null; c: string | null };
+type Learned = Features & { r: Record<Aspect, number>; s: number };
+export type Confidence = "Low" | "Medium" | "High";
+export type Guess = { v: number; r: Record<Aspect, number>; top: Learned; confidence: Confidence };
 
 // id, label, low end, high end
 export const ASPECTS: [Aspect, string, string, string][] = [
@@ -27,41 +28,24 @@ export const FEATURES: [Feature, string][] = [
   ["origin", "Country"],
 ];
 export const DEFAULT_WEIGHTS: Weights = { sweet: 2, fruit: 1, aroma: 1, acid: 1, clean: 2 };
-export const DEFAULT_MATCH: MatchSettings = { notes: 3, process: 3, masl: 1, origin: 1, dislikes: {} };
+export const DEFAULT_MATCH: MatchSettings = { notes: 3, process: 3, masl: 1, origin: 1 };
 
-export const TAGS: Record<string, RegExp> = {
-  tea: /\btea|earl grey|herb|botanical|peppermint/,
-  floral: /floral|blossom|jasmine|lavender|rose|hibiscus/,
-  chocolate: /choco|cocoa|cacao|tiramisu|nutty|almond/,
-  citrus: /orange(?! blossom)|tangerine|mandarin|lemon|lime|grapefruit|pomelo|sunkist|yuzu|citrus|tamarind/,
-  orchard: /apple|pear|peach|apricot|nectarine|stone ?fruit|plum|prune|cherry/,
-  berry: /berr|currant|grape(?!fruit)|raisin|dried fruit|pomegranate/,
-  tropical: /mango|papaya|passion|guava|banana|lychee|melon|kiwi|pineapple|star ?fruit/,
-  sweet: /sugar|honey|caramel|molasses|candy|vanilla|stevia|nectar\b|delight/,
-  ferment: /ferment|yogurt|liquor|wine|whiskey/,
+const index: Record<string, number> = flavours.index;
+const names = Object.keys(index).sort((a, b) => b.length - a.length);
+/** The flavours in a list of notes. An unknown note ("strawberry jam") counts as the longest known one inside it. */
+export const flavoursOf = (text?: string) => {
+  const found = String(text || "").toLowerCase().split(",").map((part) => {
+    const note = part.trim().replace(/\s+/g, " ");
+    return index[note] ?? index[names.find((name) => ` ${note} `.includes(` ${name} `)) ?? ""];
+  });
+  return [...new Set(found.filter((flavour) => flavour !== undefined))];
 };
-
-export const tags = (text?: string) => {
-  const o: Vector = {};
-  let n = 0;
-  for (const p of String(text || "").toLowerCase().split(",")) {
-    if (!p.trim()) continue;
-    n++;
-    const h = Object.keys(TAGS).filter((k) => TAGS[k].test(p));
-    h.forEach((k) => (o[k] = (o[k] || 0) + 1 / h.length));
-  }
-  for (const k in o) o[k] /= n;
-  return o;
-};
-
-const cos = (a: Vector, b: Vector) => {
-  let d = 0, x = 0, y = 0;
-  for (const k in a) {
-    d += a[k] * (b[k] || 0);
-    x += a[k] ** 2;
-  }
-  for (const k in b) y += b[k] ** 2;
-  return x && y ? d / Math.sqrt(x * y) : null;
+/** 0 to 1: how well each note is matched by the closest note of the other coffee, averaged both ways. */
+export const notesAlike = (a: number[], b: number[]) => {
+  if (!a.length || !b.length) return null;
+  const best = (from: number[], to: number[]) =>
+    from.reduce((sum, x) => sum + Math.max(...to.map((y) => flavours.rows[x][y])), 0);
+  return (best(a, b) + best(b, a)) / (a.length + b.length) / 100;
 };
 
 export const proc = (text?: string) => {
@@ -88,7 +72,7 @@ const land = (t?: string) =>
 const feat = (b: Partial<Bean>, id: string): Features => ({
   id,
   name: b.name ?? "",
-  t: tags(b.notes),
+  t: flavoursOf(b.notes),
   p: proc(b.process),
   m: mid(b.masl),
   c: land(b.region),
@@ -96,7 +80,7 @@ const feat = (b: Partial<Bean>, id: string): Features => ({
 
 const alike = (a: Features, b: Features, M: MatchSettings) => {
   const S: Record<Feature, number | null> = {
-    notes: cos(a.t, b.t),
+    notes: notesAlike(a.t, b.t),
     process: a.p && b.p ? Math.exp(-1.5 * a.p.reduce((t, v, i) => t + (v - b.p![i]) ** 2, 0)) : null,
     masl: a.m && b.m ? Math.exp(-(((a.m - b.m) / 350) ** 2)) : null,
     origin: a.c && b.c ? +(a.c === b.c) : null,
@@ -114,7 +98,7 @@ const alike = (a: Features, b: Features, M: MatchSettings) => {
 
 export const isFull = (d: Rating) => ASPECTS.every((a) => d.r?.[a[0]] > 0);
 
-export const score = (d: Rating, W: Weights) => {
+export const score = (d: Pick<Rating, "r">, W: Weights) => {
   let s = 0, w = 0;
   for (const a of ASPECTS) {
     s += d.r[a[0]] * W[a[0]];
@@ -123,39 +107,41 @@ export const score = (d: Rating, W: Weights) => {
   return w ? s / w : ASPECTS.reduce((t, a) => t + d.r[a[0]], 0) / ASPECTS.length;
 };
 
+const average = (rows: Record<Aspect, number>[]) =>
+  Object.fromEntries(ASPECTS.map(([id]) => [id, rows.reduce((sum, row) => sum + row[id], 0) / rows.length])) as Record<Aspect, number>;
+
 export const learn = (rows: Rating[], beans: Bean[], W: Weights): Learned[] => {
-  const g: Record<string, { f: Features; s: number[] }> = {};
+  const g: Record<string, { f: Features; r: Record<Aspect, number>[] }> = {};
   for (const d of rows.filter(isFull)) {
     const b = beans.find((x) => x.id === d.bean);
     const k = b ? b.id : "log-" + d.name.toLowerCase();
-    (g[k] ??= { f: feat(b || { name: d.name, notes: d.bag, process: d.process }, k), s: [] }).s.push(score(d, W));
+    (g[k] ??= { f: feat(b || { name: d.name, notes: d.bag, process: d.process }, k), r: [] }).r.push(d.r);
   }
-  return Object.values(g).map((x) => ({ ...x.f, s: x.s.reduce((a, b) => a + b) / x.s.length }));
+  return Object.values(g).map((x) => {
+    const r = average(x.r);
+    return { ...x.f, r, s: score({ r }, W) };
+  });
 };
 
-export const guess = (b: Bean, model: Learned[], M: MatchSettings): Guess | null => {
+// My average counts as this much of a vote, so a bean unlike anything I rated stays close to it.
+const PRIOR = 0.25;
+
+export const guess = (b: Bean, model: Learned[], M: MatchSettings, W: Weights): Guess | null => {
   if (model.length < 2) return null;
   const me = feat(b, b.id);
-  const avg = model.reduce((t, x) => t + x.s, 0) / model.length;
-  let n = 0.15 * avg, w = 0.15, top = model[0], tv = -1;
-  for (const x of model) {
-    const v = alike(me, x, M) ** 4;
-    n += v * x.s;
-    w += v;
-    if (v > tv) {
-      tv = v;
-      top = x;
-    }
-  }
-  // Stated dislikes are a head start that fades as coffees with that note get rated.
-  let cut = 0;
-  const why: string[] = [];
-  for (const k in M.dislikes) {
-    const c = ((+M.dislikes[k] || 0) * (me.t[k] || 0)) / (1 + model.filter((x) => x.t[k]).length);
-    cut += c;
-    if (c >= 0.1) why.push(k);
-  }
-  return { v: Math.min(5, Math.max(1, n / w - cut)), top, why };
+  // The 4th power lets close matches outvote many vague ones.
+  const votes = model.map((x) => alike(me, x, M) ** 4);
+  const evidence = votes.reduce((a, v) => a + v, 0);
+  const usual = average(model.map((x) => x.r));
+  const r = Object.fromEntries(
+    ASPECTS.map(([id]) => [id, (PRIOR * usual[id] + model.reduce((sum, x, i) => sum + votes[i] * x.r[id], 0)) / (PRIOR + evidence)])
+  ) as Record<Aspect, number>;
+  return {
+    v: score({ r }, W),
+    r,
+    top: model[votes.indexOf(Math.max(...votes))],
+    confidence: evidence >= 1.5 ? "High" : evidence >= 0.6 ? "Medium" : "Low",
+  };
 };
 
 // Prices: the headline is the most expensive pack, priced per 100 g.

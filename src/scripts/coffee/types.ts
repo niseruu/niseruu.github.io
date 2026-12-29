@@ -42,4 +42,4 @@ export type Rating = {
 };
 
 export type Weights = Record<Aspect, number>;
-export type MatchSettings = Record<Feature, number> & { dislikes: Record<string, number> };
+export type MatchSettings = Record<Feature, number>;
