@@ -8,6 +8,11 @@
 .coffee-hero .archive-hero-meta a:hover { background: var(--signal); }
 .archive-section.coffee-section { padding-block: clamp(3rem,6vw,5rem); }
 
+/* Disclaimer */
+.coffee-disclaimer { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem clamp(1.5rem,4vw,3.5rem); margin-bottom: clamp(2rem,4vw,3rem); background: #d0021b; padding: clamp(1.25rem,3vw,2.25rem); color: #fff; }
+.coffee-disclaimer strong { font-family: var(--font-display); font-size: clamp(1.9rem,5vw,4.25rem); font-variation-settings: "wdth" 130,"wght" 850; letter-spacing: -.04em; line-height: .9; text-transform: uppercase; }
+.coffee-disclaimer p { flex: 1 1 17rem; max-width: 34rem; font-size: 1rem; line-height: 1.5; }
+
 /* Fields */
 .coffee-field { display: block; min-width: 0; }
 .coffee-field > span,

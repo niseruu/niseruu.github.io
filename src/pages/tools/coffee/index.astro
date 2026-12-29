@@ -24,6 +24,10 @@ const roasters = new Set(beans.map((bean) => bean.roaster)).size;
   <KineticMarquee text="BEAN BANK / TASTING LOG / BEST MATCH" dark />
 
   <section class="archive-section coffee-section" data-coffee data-photos={JSON.stringify(publishedPhotos)}>
+    <aside class="coffee-disclaimer" aria-label="Disclaimer">
+      <strong>My preference</strong>
+      <p>Every score here is my own taste, and predictions are learned from it. It's not a verdict on the coffee or the roaster. Yours may differ.</p>
+    </aside>
     <div class="archive-filter coffee-tabs" role="group" aria-label="Choose a view" data-coffee-tabs>
       <span>COFFEE BANK // VIEW</span>
       <div>
