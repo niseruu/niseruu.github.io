@@ -1,0 +1,300 @@
+// Loaded only after the server confirms the owner session. Visitors never download this file,
+// and the server checks the session again on every write.
+import { html, paint } from "./html";
+import { ASPECTS, FEATURES, per100 } from "./match";
+import type { Bean, Rating } from "./types";
+import type { CoffeeView } from "./view";
+
+const API = "/api/coffee";
+const CHOICES: Record<string, [string, string[]]> = {
+  how: ["How I had it", ["Brewed", "Tasted"]],
+  served: ["Served", ["Iced", "Hot"]],
+  again: ["Would I buy it again?", ["Yes", "Maybe", "No"]],
+};
+const FIELDS = ["name", "roaster", "process", "notes", "bag", "recipe", "paid", "grams", "date"] as const;
+const PROCESSES = ["Natural", "Anaerobic natural", "Honey", "Anaerobic honey", "Washed", "Carbonic maceration", "Infused"];
+
+async function send(method: string, path: string, body?: unknown) {
+  let response: Response;
+  try {
+    response = await fetch(API + path, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("The server can't be reached. Try again.");
+  }
+  const data = await response.json().catch(() => null);
+  if (response.status === 401) throw new Error("Your session has ended. Log in again in another tab, then retry.");
+  if (!response.ok) throw new Error(data?.error ?? "That did not work. Try again.");
+  return data;
+}
+
+const pick = (name: string, legend: string, values: (string | number)[], ends?: [string, string]) => html`
+  <fieldset class="coffee-pick">
+    <legend>${legend}</legend>
+    <div>${values.map((value) => html`<label><input type="radio" name="${name}" value="${value}" /><span>${value}</span></label>`)}</div>
+    ${ends && html`<p><span>${ends[0]}</span><span>${ends[1]}</span></p>`}
+  </fieldset>`;
+
+const formMarkup = html`
+  <form class="coffee-form" id="rating-form" autocomplete="off">
+    <h2 id="form-title">Log a coffee</h2>
+    <label class="coffee-field"><span>Coffee name</span><input name="name" required maxlength="120" placeholder="e.g. Gayo Honey Anaerobic 96H" /></label>
+    <div class="coffee-pair">
+      <label class="coffee-field"><span>Roaster</span><input name="roaster" maxlength="80" list="form-roasters" /></label>
+      <label class="coffee-field"><span>Process</span><input name="process" maxlength="80" list="form-processes" /></label>
+    </div>
+    <datalist id="form-roasters"></datalist>
+    <datalist id="form-processes">${PROCESSES.map((value) => html`<option>${value}</option>`)}</datalist>
+    <div class="coffee-pair">${pick("how", ...CHOICES.how)}${pick("served", ...CHOICES.served)}</div>
+    ${ASPECTS.map(([id, label, low, high]) => pick(id, label, [1, 2, 3, 4, 5], [low, high]))}
+    ${pick("again", ...CHOICES.again)}
+    <label class="coffee-field"><span>What I tasted</span><textarea name="notes" rows="3" maxlength="1500" placeholder="First sip, middle, finish"></textarea></label>
+    <details class="coffee-details">
+      <summary>Recipe, price and date</summary>
+      <div>
+        <label class="coffee-field"><span>Notes on the bag</span><input name="bag" maxlength="200" /></label>
+        <label class="coffee-field"><span>Recipe</span><input name="recipe" maxlength="200" placeholder="20 g, 93°C, immersion, 175 g + 125 g ice" /></label>
+        <div class="coffee-pair">
+          <label class="coffee-field"><span>Price paid (Rp)</span><input name="paid" inputmode="numeric" maxlength="12" aria-describedby="form-per" /></label>
+          <label class="coffee-field"><span>For how many grams</span><input name="grams" inputmode="numeric" maxlength="7" aria-describedby="form-per" /></label>
+        </div>
+        <p class="coffee-why" id="form-per" aria-live="polite"></p>
+        <label class="coffee-field"><span>Date (blank = today)</span><input name="date" type="date" /></label>
+      </div>
+    </details>
+    <div class="coffee-actions">
+      <button class="action-button action-button--dark" id="form-save"><span>Save coffee</span><b>↗</b></button>
+      <button class="action-button" type="button" id="form-clear"><span>Clear</span></button>
+    </div>
+    <p class="coffee-why" id="form-message" role="status"></p>
+  </form>`;
+
+export function enableOwner(view: CoffeeView) {
+  const { root } = view;
+  const slot = (selector: string) => root.querySelector<HTMLElement>(selector)!;
+
+  slot("[data-coffee-tabs]").insertAdjacentHTML(
+    "afterend",
+    html`<div class="coffee-owner-bar"><span>OWNER SESSION</span>
+      <div><button type="button" id="owner-export">Export JSON</button><button type="button" id="owner-logout">Log out</button></div></div>`.text
+  );
+  const log = slot('[data-coffee-view="log"]');
+  log.classList.add("has-form");
+  log.insertAdjacentHTML("afterbegin", formMarkup.text);
+
+  const toast = document.createElement("div");
+  toast.className = "coffee-toast";
+  toast.setAttribute("role", "status");
+  toast.hidden = true;
+  paint(toast, html`<span></span><button type="button">Undo</button>`);
+  root.append(toast);
+  const [toastText, toastUndo] = [...toast.children] as [HTMLElement, HTMLButtonElement];
+  let undo: (() => Promise<void>) | undefined;
+  let toastTimer = 0;
+  const say = (message: string, action?: () => Promise<void>) => {
+    clearTimeout(toastTimer);
+    undo = action;
+    toastText.textContent = message;
+    toastUndo.hidden = !action;
+    toast.hidden = false;
+    toastTimer = window.setTimeout(() => (toast.hidden = true), 8000);
+  };
+  const attempt = async (work: () => Promise<void>) => {
+    try {
+      await work();
+    } catch (error) {
+      say((error as Error).message);
+    }
+  };
+  toastUndo.addEventListener("click", () => {
+    toast.hidden = true;
+    if (undo) attempt(undo);
+  });
+
+  // Form
+  const form = view.find<HTMLFormElement>("rating-form");
+  const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const radio = (name: string) => form.elements.namedItem(name) as RadioNodeList;
+  const message = (text: string) => (view.find("form-message").textContent = text);
+  let editing = "";
+  let bean = "";
+
+  const showPer100 = () => {
+    const [paid, grams] = [input("paid").value, input("grams").value];
+    const price = per100(paid, grams);
+    view.find("form-per").textContent = price
+      ? `= Rp${(+price).toLocaleString("id-ID")} per 100 g`
+      : /[1-9]/.test(paid) ? "Add the grams to get the price per 100 g."
+      : /[1-9]/.test(grams) ? "Add the price to get the price per 100 g."
+      : "The price per 100 g is worked out from these two.";
+  };
+  const fill = (rating: Partial<Rating>, id = "", beanId = "") => {
+    form.reset();
+    editing = id;
+    bean = beanId;
+    // Older entries only hold a price per 100 g, so show that as 100 g bought.
+    const data = rating.price && !rating.paid ? { ...rating, paid: rating.price, grams: "100" } : rating;
+    for (const field of FIELDS) input(field).value = data[field] ?? "";
+    for (const name of Object.keys(CHOICES)) radio(name).value = String(data[name as "how"] ?? "");
+    for (const [aspect] of ASPECTS) radio(aspect).value = String(data.r?.[aspect] || "");
+    form.querySelector("details")!.open = !!(id && (data.bag || data.recipe || data.paid || data.date));
+    view.find("form-title").textContent = id ? "Edit coffee" : "Log a coffee";
+    view.find("form-save").firstElementChild!.textContent = id ? "Save changes" : "Save coffee";
+    view.find("form-clear").firstElementChild!.textContent = id ? "Cancel" : "Clear";
+    message("");
+    showPer100();
+  };
+  const openForm = () => {
+    view.show("log");
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    form.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    input("name").focus({ preventScroll: true });
+  };
+  const read = () => ({
+    bean,
+    ...Object.fromEntries(FIELDS.map((field) => [field, input(field).value.trim()])),
+    ...Object.fromEntries(Object.keys(CHOICES).map((name) => [name, radio(name).value])),
+    r: Object.fromEntries(ASPECTS.map(([aspect]) => [aspect, Number(radio(aspect).value) || 0])),
+  }) as Omit<Rating, "id" | "at" | "price">;
+
+  const store = (rating: Rating) => {
+    view.state.ratings = [...view.state.ratings.filter((item) => item.id !== rating.id), rating]
+      .sort((a, b) => (a.id < b.id ? -1 : 1));
+    refresh();
+  };
+  const refresh = () => {
+    view.draw();
+    const roasters = [...new Set([...view.state.ratings, ...view.beans].map((item) => item.roaster).filter(Boolean))].sort();
+    paint(view.find("form-roasters"), roasters.map((value) => html`<option>${value}</option>`));
+  };
+
+  form.addEventListener("input", showPer100);
+  view.find("form-clear").addEventListener("click", () => fill({}));
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const save = view.find<HTMLButtonElement>("form-save");
+    if (save.disabled) return;
+    const rating = read();
+    if (!rating.name) {
+      message("Give the coffee a name first.");
+      input("name").focus();
+      return;
+    }
+    if (!rating.date && !editing) {
+      const now = new Date();
+      rating.date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+    }
+    save.disabled = true;
+    message("Saving…");
+    try {
+      const data = await (editing ? send("PUT", `/ratings/${editing}`, rating) : send("POST", "/ratings", rating));
+      fill({});
+      store(data.rating);
+      const missing = ASPECTS.filter(([aspect]) => !data.rating.r[aspect]).map(([, label]) => label.toLowerCase());
+      message(missing.length ? `Saved. Rate ${missing.join(", ")} to rank it.` : "Saved and ranked.");
+    } catch (error) {
+      message(`${(error as Error).message} Your entry is still in the form.`);
+    }
+    save.disabled = false;
+  });
+
+  // Buttons inside the cards and the ranking
+  view.owner = {
+    beanActions: (item: Bean, logged: boolean) => html`
+      <button type="button" class="coffee-button is-main" data-rate="${item.id}">${logged ? "Rate again" : "Rate it"}</button>
+      <button type="button" class="coffee-button" data-remove="${item.id}">Remove</button>`,
+    ratingActions: (rating: Rating, ranked: boolean) => html`
+      <button type="button" class="coffee-button is-main" data-edit="${rating.id}">${ranked ? "Edit" : "Rate"}</button>
+      <button type="button" class="coffee-button" data-delete="${rating.id}">Delete</button>`,
+  };
+  root.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>("button");
+    if (!button) return;
+    const { rate, remove, edit, delete: discard } = button.dataset;
+    const item = view.beans.find((entry) => entry.id === (rate ?? remove));
+    const rating = view.state.ratings.find((entry) => entry.id === (edit ?? discard));
+
+    if (rate && item) {
+      fill({ name: item.name, roaster: item.roaster, process: item.process, bag: item.notes }, "", item.id);
+      openForm();
+    } else if (edit && rating) {
+      fill(rating, rating.id, rating.bean);
+      openForm();
+    } else if (remove && item) {
+      attempt(async () => {
+        await send("DELETE", `/beans/${item.id}`);
+        view.state.removed[item.id] = 1;
+        refresh();
+        say(`Removed ${item.name}`, async () => {
+          await send("PUT", `/beans/${item.id}`);
+          delete view.state.removed[item.id];
+          refresh();
+        });
+      });
+    } else if (discard && rating) {
+      attempt(async () => {
+        await send("DELETE", `/ratings/${rating.id}`);
+        view.state.ratings = view.state.ratings.filter((entry) => entry.id !== rating.id);
+        if (editing === rating.id) fill({});
+        refresh();
+        say(`Deleted ${rating.name}`, async () => store((await send("PUT", `/ratings/${rating.id}`, rating)).rating));
+      });
+    }
+  });
+
+  // Settings: swap the read-only lists for selects
+  const settings = (listId: string, items: [string, string][], current: () => Record<string, unknown>, change: (key: string, value: number) => Promise<unknown>) => {
+    const grid = document.createElement("div");
+    grid.className = "coffee-settings";
+    paint(grid, items.map(([id, label]) => html`<label class="coffee-field"><span>${label}</span>
+      <select data-key="${id}">${[0, 1, 2, 3].map((value) => html`<option value="${value}">×${value}</option>`)}</select></label>`));
+    const show = () => grid.querySelectorAll("select").forEach((select) => (select.value = String(current()[select.dataset.key!])));
+    show();
+    slot(`#${listId}`).replaceWith(grid);
+    let queue = Promise.resolve();
+    grid.addEventListener("change", (event) => {
+      const select = event.target as HTMLSelectElement;
+      const key = select.dataset.key!;
+      const before = current()[key] as number;
+      queue = queue.then(() => attempt(async () => {
+        try {
+          await change(key, Number(select.value));
+        } catch (error) {
+          select.value = String(before);
+          throw error;
+        }
+        view.draw();
+      }));
+    });
+  };
+  settings("match-settings", FEATURES, () => view.state.match, async (key, value) => {
+    view.state.match = (await send("PUT", "/settings/match", { ...view.state.match, [key]: value })).value;
+  });
+  settings("weight-settings", ASPECTS.map(([id, label]) => [id, label]), () => view.state.weights, async (key, value) => {
+    view.state.weights = (await send("PUT", "/settings/weights", { ...view.state.weights, [key]: value })).value;
+  });
+
+  // Export and log out
+  view.find("owner-export").addEventListener("click", () =>
+    attempt(async () => {
+      const data = await send("GET", "/export");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      link.download = `coffee-bank-${data.exportedAt.slice(0, 10)}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    })
+  );
+  view.find("owner-logout").addEventListener("click", () =>
+    attempt(async () => {
+      await send("POST", "/logout");
+      location.reload();
+    })
+  );
+
+  fill({});
+  refresh();
+}

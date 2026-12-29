@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { profile } from "../../../data/profile";
+import "../../../styles/coffee.css";
+---
+
+<BaseLayout title={`Coffee Bank login | ${profile.name}`} description="Owner login." noindex>
+  <section class="archive-section coffee-section coffee-login">
+    <form class="coffee-form" data-coffee-login method="post" action="/api/coffee/login">
+      <h1>Owner login</h1>
+      <label class="coffee-field">
+        <span>Passphrase</span>
+        <input name="passphrase" type="password" required maxlength="1024" autocomplete="current-password" />
+      </label>
+      <div class="coffee-actions">
+        <button class="action-button action-button--dark"><span>Log in</span><b>↗</b></button>
+      </div>
+      <p class="coffee-why" role="status"></p>
+    </form>
+  </section>
+</BaseLayout>
+
+<script>
+  import "../../../scripts/coffee/login";
+</script>

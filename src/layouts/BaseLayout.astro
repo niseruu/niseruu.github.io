@@ -10,9 +10,10 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 const pageTitle = title ?? `${profile.name} | ${profile.canonicalTitle}`;
 const pageDescription = description ?? profile.metaDescription;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://shafri.pages.dev");
@@ -34,6 +35,7 @@ const person = {
     <meta name="description" content={pageDescription} />
     <meta name="theme-color" content="#f2f2f2" />
     <title>{pageTitle}</title>
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalURL} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
