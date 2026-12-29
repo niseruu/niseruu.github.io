@@ -7,5 +7,5 @@ compatibility_date = "2026-07-17"
 [[d1_databases]]
 binding = "COFFEE_DB"
 database_name = "coffee-bank"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f0993e39-3a39-4fbc-9e10-06ab88c207e8"
 migrations_dir = "migrations"
