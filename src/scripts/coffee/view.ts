@@ -198,8 +198,8 @@ export class CoffeeView {
     const logged = logs.length > 0;
     const guessed = mine === null ? predicted : null;
     const badge =
-      mine !== null ? html`<strong class="is-rated">${mine.toFixed(1)} / 5</strong>`
-      : guessed ? html`<strong>Predicted ${guessed.v.toFixed(1)}</strong>`
+      mine !== null ? html`<strong class="is-rated">${mine.toFixed(2)} / 5</strong>`
+      : guessed ? html`<strong>Predicted ${guessed.v.toFixed(2)}</strong>`
       : html`<strong>${logged ? "Needs scores" : "Not rated"}</strong>`;
     const specs = [
       ["Process", bean.process],
@@ -220,7 +220,7 @@ export class CoffeeView {
         <p class="coffee-meta">${[bean.roaster, bean.series].filter(Boolean).join(" / ")}</p>
         <h2>${bean.name}</h2>
         <p class="coffee-notes">${bean.notes}</p>
-        ${guessed && html`<p class="coffee-why">Most like ${guessed.top.name}, which I gave ${guessed.top.s.toFixed(1)}.${lowered && ` Lowered for ${lowered} notes.`}</p>`}
+        ${guessed && html`<p class="coffee-why">Most like ${guessed.top.name}, which I gave ${guessed.top.s.toFixed(2)}.${lowered && ` Lowered for ${lowered} notes.`}</p>`}
         <dl>${specs.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>
         ${this.tasting(logs)}
         <div class="coffee-price">
