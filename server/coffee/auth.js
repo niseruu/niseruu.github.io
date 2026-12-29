@@ -1,7 +1,8 @@
 // Owner session for the Coffee Bank. Web Crypto only, so it runs in Workers and Node.
 const COOKIE = "__Host-coffee_session";
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
-const MIN_SECRET_LENGTH = 20;
+const MIN_PASSPHRASE_LENGTH = 12;
+const MIN_SESSION_KEY_LENGTH = 20;
 const MAX_PASSPHRASE_LENGTH = 1024;
 
 export const MAX_ATTEMPTS = 5;
@@ -24,8 +25,10 @@ function fromBase64Url(text) {
 }
 
 export function isConfigured(env) {
-  return [env.COFFEE_PASSPHRASE, env.COFFEE_SESSION_KEY].every(
-    (secret) => typeof secret === "string" && secret.length >= MIN_SECRET_LENGTH
+  const longEnough = (secret, min) => typeof secret === "string" && secret.length >= min;
+  return (
+    longEnough(env.COFFEE_PASSPHRASE, MIN_PASSPHRASE_LENGTH) &&
+    longEnough(env.COFFEE_SESSION_KEY, MIN_SESSION_KEY_LENGTH)
   );
 }
 

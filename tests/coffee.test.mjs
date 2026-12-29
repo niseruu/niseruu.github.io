@@ -94,6 +94,16 @@ test("without secrets nobody is the owner and login is off", async () => {
   assert.equal((await call(bare, "POST", "/login", { body: { passphrase: "undefined" } })).status, 503);
 });
 
+test("login needs a passphrase of 12 characters and a session key of 20", async () => {
+  const status = async (passphrase, key) => {
+    const env = { ...makeEnv(), COFFEE_PASSPHRASE: passphrase, COFFEE_SESSION_KEY: key };
+    return (await call(env, "POST", "/login", { body: { passphrase } })).status;
+  };
+  assert.equal(await status("p".repeat(12), "k".repeat(20)), 200);
+  assert.equal(await status("p".repeat(11), "k".repeat(20)), 503);
+  assert.equal(await status("p".repeat(12), "k".repeat(19)), 503);
+});
+
 test("login sets a locked-down cookie and limits failed attempts per client", async () => {
   const env = makeEnv();
   const from = (address) => ({ "CF-Connecting-IP": address });

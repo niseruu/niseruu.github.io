@@ -56,7 +56,7 @@ npm run coffee:migrate -- --remote
 npm run coffee:seed -- --remote
 ```
 
-Set the two secrets (at least 20 characters each). Find the project name with `npx wrangler@4 pages project list`.
+Set the two secrets (the passphrase needs at least 12 characters, the session key at least 20). Find the project name with `npx wrangler@4 pages project list`.
 
 ```bash
 npx wrangler@4 pages secret put COFFEE_PASSPHRASE --project-name <project>
