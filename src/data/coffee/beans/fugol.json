@@ -1,0 +1,1842 @@
+[
+  {
+    "id": "fg-watermelon-smash",
+    "name": "Watermelon Smash",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1500",
+    "region": "Kamojang, West Java",
+    "farm": "Wanoja Cooperative",
+    "variety": "Typica, Kartika, Lini S & Sigararutang",
+    "notes": "Watermelon, Strawberry, Mandarin Orange",
+    "packs": [
+      {
+        "g": 100,
+        "p": 109500
+      },
+      {
+        "g": 150,
+        "p": 149250
+      },
+      {
+        "g": 200,
+        "p": 193500
+      },
+      {
+        "g": 500,
+        "p": 354500
+      },
+      {
+        "g": 1000,
+        "p": 546500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/watermelon-smash",
+    "img": "fg-watermelon-smash.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-sunda-red-wine",
+    "name": "Sunda Red Wine",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Wine",
+    "family": "Fermented natural",
+    "masl": "1500",
+    "region": "Kamojang, West Java",
+    "farm": "Wanoja Cooperative",
+    "variety": "Typica, Kartika, Lini S & Sigararutang",
+    "notes": "Red Wine, Red Apple, Cacao Nibs",
+    "packs": [
+      {
+        "g": 100,
+        "p": 129500
+      },
+      {
+        "g": 150,
+        "p": 163500
+      },
+      {
+        "g": 200,
+        "p": 212500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/sunda-red-wine",
+    "img": "fg-sunda-red-wine.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-cherry-apple-bomb",
+    "name": "Cherry Apple Bomb",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1500",
+    "region": "Kamojang, West Java",
+    "farm": "Wanoja Cooperative",
+    "variety": "Kartika",
+    "notes": "Cherry, Red Apple, White Grape",
+    "packs": [
+      {
+        "g": 100,
+        "p": 109500
+      },
+      {
+        "g": 150,
+        "p": 149250
+      },
+      {
+        "g": 200,
+        "p": 193500
+      },
+      {
+        "g": 500,
+        "p": 354500
+      },
+      {
+        "g": 1000,
+        "p": 546500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/cherry-apple-bomb",
+    "img": "fg-cherry-apple-bomb.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-gayo-wine",
+    "name": "Gayo Wine",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Black Wine",
+    "family": "Fermented natural",
+    "masl": "1600",
+    "region": "Gayo, Aceh",
+    "variety": "Mix Variety",
+    "notes": "Winey, Dark Choco",
+    "packs": [
+      {
+        "g": 100,
+        "p": 95500
+      },
+      {
+        "g": 150,
+        "p": 127500
+      },
+      {
+        "g": 200,
+        "p": 168500
+      },
+      {
+        "g": 500,
+        "p": 329500
+      },
+      {
+        "g": 1000,
+        "p": 506500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/gayo-wine",
+    "img": "fg-gayo-wine.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-green-apple-pop",
+    "name": "Green Apple Pop",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Full Washed",
+    "family": "Washed",
+    "masl": "1500",
+    "region": "Kamojang, West Java",
+    "farm": "Wanoja Cooperative",
+    "variety": "Typica, Kartika, Lini S & Sigararutang",
+    "notes": "Berries, Black Tea, Green Apple",
+    "packs": [
+      {
+        "g": 100,
+        "p": 95500
+      },
+      {
+        "g": 150,
+        "p": 130500
+      },
+      {
+        "g": 200,
+        "p": 168500
+      },
+      {
+        "g": 500,
+        "p": 329500
+      },
+      {
+        "g": 1000,
+        "p": 508500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/green-apple-pop",
+    "img": "fg-green-apple-pop.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-sukahurip-anaerobic-natural",
+    "name": "Sukahurip Anaerobic Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1350-1450",
+    "region": "Mt. Cikurai, Garut, West Java",
+    "producer": "Sukahurip Coffee Farm",
+    "variety": "Yellow Bourbon & Ateng Super",
+    "notes": "Dried Fruits, Blueberry, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 108500
+      },
+      {
+        "g": 150,
+        "p": 146750
+      },
+      {
+        "g": 200,
+        "p": 190500
+      },
+      {
+        "g": 500,
+        "p": 353500
+      },
+      {
+        "g": 1000,
+        "p": 533500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/sukahurip-anaerobic-natural",
+    "img": "fg-sukahurip-anaerobic-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-toraja-anaerobic-natural",
+    "name": "Toraja Anaerobic Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1500-1800",
+    "region": "Mt. Rantekarua, Toraja, South Sulawesi",
+    "producer": "PT. Sulotco Jaya Abadi",
+    "variety": "USDA, Lini S, Catuai",
+    "notes": "Blackcurrant, Plum, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 112500
+      },
+      {
+        "g": 200,
+        "p": 200500
+      },
+      {
+        "g": 500,
+        "p": 363500
+      },
+      {
+        "g": 1000,
+        "p": 558500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/toraja-anaerobic-natural",
+    "img": "fg-toraja-anaerobic-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-gayo-avatara-thermal-natural",
+    "name": "Gayo Avatara Thermal Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Thermal Shock Natural",
+    "family": "Fermented natural",
+    "masl": "1640",
+    "region": "Pantan Musara, Pegasing, Central Aceh",
+    "producer": "Hendra Maulizar",
+    "variety": "Typica, Abyssinia & Catimor",
+    "notes": "Red Apple, Lemon Tea, Red Peach",
+    "packs": [
+      {
+        "g": 100,
+        "p": 122500
+      },
+      {
+        "g": 150,
+        "p": 160250
+      },
+      {
+        "g": 200,
+        "p": 208500
+      },
+      {
+        "g": 500,
+        "p": 398500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/gayo-avatara-thermal-natural",
+    "img": "fg-gayo-avatara-thermal-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-wanoja-extended-natural",
+    "name": "Wanoja Extended Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Extended Natural",
+    "family": "Fermented natural",
+    "masl": "1500",
+    "region": "Kamojang, West Java",
+    "farm": "Wanoja Cooperative",
+    "variety": "Typica, Kartika, Lini S & Sigararutang",
+    "notes": "Yuzu, Raspberry, Grapefruit",
+    "packs": [
+      {
+        "g": 150,
+        "p": 149250
+      },
+      {
+        "g": 200,
+        "p": 193500
+      },
+      {
+        "g": 500,
+        "p": 354500
+      },
+      {
+        "g": 1000,
+        "p": 546500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/wanoja-extended-natural",
+    "img": "fg-wanoja-extended-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-kamojang-lemon-tea",
+    "name": "Kamojang Lemon Tea",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Honey",
+    "family": "Fermented honey",
+    "masl": "1500",
+    "region": "Kamojang, West Java",
+    "farm": "Wanoja Cooperative",
+    "variety": "Typica, Kartika, Lini S & Sigararutang",
+    "notes": "Lemon Tea, Raspberry, Dried Fruits",
+    "packs": [
+      {
+        "g": 100,
+        "p": 108500
+      },
+      {
+        "g": 150,
+        "p": 146750
+      },
+      {
+        "g": 200,
+        "p": 190500
+      },
+      {
+        "g": 500,
+        "p": 353500
+      },
+      {
+        "g": 1000,
+        "p": 533500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/kamojang-lemon-tea",
+    "img": "fg-kamojang-lemon-tea.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-semendo-washed",
+    "name": "Semendo Washed",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Washed",
+    "family": "Washed",
+    "masl": "1350",
+    "region": "Semendo, South Sumatera",
+    "producer": "Beska Beans",
+    "variety": "Kartika & Typica",
+    "notes": "Citrus, Sugarcane, Tealike",
+    "packs": [
+      {
+        "g": 100,
+        "p": 98500
+      },
+      {
+        "g": 150,
+        "p": 134500
+      },
+      {
+        "g": 200,
+        "p": 175500
+      },
+      {
+        "g": 500,
+        "p": 338500
+      },
+      {
+        "g": 1000,
+        "p": 508500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/semendo-washed",
+    "img": "fg-semendo-washed.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-canephora-sumbul",
+    "name": "Canephora Sumbul",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1200-1300",
+    "region": "Mt. Sumbul, Ciwidey, West Java",
+    "variety": "Robusta",
+    "notes": "Nutty, Chocolate, Hint of Berry",
+    "packs": [
+      {
+        "g": 100,
+        "p": 75500
+      },
+      {
+        "g": 150,
+        "p": 100500
+      },
+      {
+        "g": 200,
+        "p": 125500
+      },
+      {
+        "g": 500,
+        "p": 243500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/canephora-sumbul",
+    "img": "fg-canephora-sumbul.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-ethiopia-nensebo-refisa-washed",
+    "name": "Ethiopia Nensebo Refisa Washed",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Washed",
+    "family": "Washed",
+    "masl": "1100-1400",
+    "region": "Nensebo District, Oromia, Ethiopia",
+    "producer": "SNAP Specialty Coffee (Refisa Washing Station)",
+    "variety": "Heirloom",
+    "notes": "Floral, Orange, Sugarcane",
+    "packs": [
+      {
+        "g": 15,
+        "p": 85000
+      },
+      {
+        "g": 50,
+        "p": 153000
+      },
+      {
+        "g": 100,
+        "p": 258000
+      },
+      {
+        "g": 150,
+        "p": 370000
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/ethiopia-nensebo-refisa-washed",
+    "img": "fg-ethiopia-nensebo-refisa-washed.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-jambu-splash",
+    "name": "Jambu Splash",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Black Honey",
+    "family": "Honey",
+    "masl": "1500",
+    "region": "Kamojang, West Java",
+    "farm": "Wanoja Cooperative",
+    "variety": "Typica, Kartika, Lini S & Sigararutang",
+    "notes": "Water Guava, Berries, Black Tea",
+    "packs": [
+      {
+        "g": 100,
+        "p": 108500
+      },
+      {
+        "g": 150,
+        "p": 145250
+      },
+      {
+        "g": 200,
+        "p": 188500
+      },
+      {
+        "g": 500,
+        "p": 353500
+      },
+      {
+        "g": 1000,
+        "p": 533500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/jambu-splash",
+    "img": "fg-jambu-splash.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-kaki-gunung-guntur-anaerob-natural",
+    "name": "Kaki Gunung Guntur Anaerobic Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1500",
+    "region": "Mt. Gunung Guntur, West Java",
+    "variety": "Mix Variety",
+    "notes": "Kiwi, Strawberry, Red Apple",
+    "packs": [
+      {
+        "g": 150,
+        "p": 147750
+      },
+      {
+        "g": 200,
+        "p": 191500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/kaki-gunung-guntur-anaerob-natural",
+    "img": "fg-kaki-gunung-guntur-anaerob-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-enrekang-angin-angin-anaerobic-honey",
+    "name": "Enrekang Angin-Angin Honey",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Honey",
+    "family": "Fermented honey",
+    "masl": "1500-1700",
+    "region": "Angin-Angin Village, Enrekang, South Sulawesi",
+    "producer": "Toduri Coffee",
+    "variety": "S-Line 795",
+    "notes": "Apple, Orange, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 109000
+      },
+      {
+        "g": 150,
+        "p": 150750
+      },
+      {
+        "g": 200,
+        "p": 197000
+      },
+      {
+        "g": 500,
+        "p": 360000
+      },
+      {
+        "g": 1000,
+        "p": 555000
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/enrekang-angin-angin-anaerobic-honey",
+    "img": "fg-enrekang-angin-angin-anaerobic-honey.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-gayo-avarata-carbonic-maceration-natural",
+    "name": "Gayo Avatara Carbonic Maceration Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Carbonic Maceration Natural",
+    "family": "Fermented natural",
+    "masl": "1640",
+    "region": "Pegasing, Pantan Musara, Central Aceh",
+    "producer": "Hendra Maulizar / Avatara Coffee",
+    "variety": "Typica, Abyssinia, Catimor",
+    "notes": "Dried Berries, Red Apple, Sugarcane",
+    "packs": [
+      {
+        "g": 100,
+        "p": 122500
+      },
+      {
+        "g": 150,
+        "p": 160250
+      },
+      {
+        "g": 200,
+        "p": 208500
+      },
+      {
+        "g": 500,
+        "p": 398500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/gayo-avarata-carbonic-maceration-natural",
+    "img": "fg-gayo-avarata-carbonic-maceration-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-panama-baru-black-mountain",
+    "name": "Panama Baru Black Mountain",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1350-1500",
+    "region": "Chiriqui, Panama",
+    "producer": "Baru Black Mountain Coffee Estate",
+    "variety": "Catuai",
+    "notes": "Orange, Stone Fruit, Brown Sugar",
+    "packs": [
+      {
+        "g": 15,
+        "p": 58500
+      },
+      {
+        "g": 50,
+        "p": 131500
+      },
+      {
+        "g": 80,
+        "p": 168500
+      },
+      {
+        "g": 150,
+        "p": 228500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/panama-baru-black-mountain",
+    "img": "fg-panama-baru-black-mountain.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-brazil-fazenda-santa-maria",
+    "name": "Brazil Fazenda",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1000-1200",
+    "region": "Sierra do Salitre, Brazil",
+    "variety": "Mundo Novo, Acaia & Catuai",
+    "notes": "Almond, Molasses, Navel Orange",
+    "packs": [
+      {
+        "g": 100,
+        "p": 94500
+      },
+      {
+        "g": 150,
+        "p": 133250
+      },
+      {
+        "g": 200,
+        "p": 172500
+      },
+      {
+        "g": 500,
+        "p": 315500
+      },
+      {
+        "g": 1000,
+        "p": 528500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/brazil-fazenda-santa-maria",
+    "img": "fg-brazil-fazenda-santa-maria.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-kerinci-mossto-natural",
+    "name": "Kerinci Mossto Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Mossto Natural",
+    "family": "Fermented natural",
+    "masl": "1300-1500",
+    "region": "Bengkolan, Mt. Kerinci, Jambi",
+    "producer": "Kelompok Tani Rukun Saudara",
+    "variety": "Sigararutang, Andongsari, Lini S",
+    "notes": "Prune, Lime, Starfruit",
+    "packs": [
+      {
+        "g": 100,
+        "p": 128500
+      },
+      {
+        "g": 150,
+        "p": 157250
+      },
+      {
+        "g": 200,
+        "p": 204500
+      },
+      {
+        "g": 500,
+        "p": 462500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/kerinci-mossto-natural",
+    "img": "fg-kerinci-mossto-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-costa-rica-hacienda-sonora-red-catuai-natural",
+    "name": "Costa Rica Hacienda Sonora Red Catuai Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1100-1600",
+    "region": "Central Valley, Costa Rica",
+    "producer": "Hacienda Sonora",
+    "variety": "Red Catuai",
+    "notes": "Nectarine, Plum, Orange",
+    "packs": [
+      {
+        "g": 15,
+        "p": 50000
+      },
+      {
+        "g": 100,
+        "p": 132500
+      },
+      {
+        "g": 150,
+        "p": 166500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/costa-rica-hacienda-sonora-red-catuai-natural",
+    "img": "fg-costa-rica-hacienda-sonora-red-catuai-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-johns-blend-volume-1",
+    "name": "John's Blend Volume 1",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Blend of anaerobic natural and full washed",
+    "family": "Blend",
+    "region": "Kamojang, West Java",
+    "notes": "Watermelon, Red Apple, Berries",
+    "packs": [
+      {
+        "g": 150,
+        "p": 152750
+      },
+      {
+        "g": 200,
+        "p": 198500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/johns-blend-volume-1",
+    "img": "fg-johns-blend-volume-1.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-mekarwangi-anaerobic-natural",
+    "name": "Mekarwangi Anaerobic Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1300-1400",
+    "region": "Desa Mekarwangi, Kec. Sindangkerta, Bandung Barat",
+    "producer": "Mekarwangi Coffee",
+    "variety": "S795 & Sigararutang",
+    "notes": "Red Berries, Grapefruit, Apple",
+    "packs": [
+      {
+        "g": 100,
+        "p": 128500
+      },
+      {
+        "g": 150,
+        "p": 157250
+      },
+      {
+        "g": 200,
+        "p": 204500
+      },
+      {
+        "g": 500,
+        "p": 462500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/mekarwangi-anaerobic-natural",
+    "img": "fg-mekarwangi-anaerobic-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-kerinci-anaerobic-natural",
+    "name": "Kerinci Anaerobic Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1300-1500",
+    "region": "Bengkolan, Mt. Kerinci, Jambi",
+    "producer": "Kelompok Tani Rukun Saudara",
+    "variety": "Sigararutang, Andongsari, Lini S",
+    "notes": "Red Apple, Berries, Black Tea",
+    "packs": [
+      {
+        "g": 100,
+        "p": 118500
+      },
+      {
+        "g": 150,
+        "p": 160250
+      },
+      {
+        "g": 200,
+        "p": 208500
+      },
+      {
+        "g": 500,
+        "p": 398500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/kerinci-anaerobic-natural",
+    "img": "fg-kerinci-anaerobic-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-indragiri-drive-thermal-shock",
+    "name": "Indragiri Driva Thermal Shock",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Thermal Shock Natural",
+    "family": "Fermented natural",
+    "masl": "1600-1800",
+    "region": "Indragiri, West Java",
+    "producer": "Driva Coffee Company",
+    "variety": "Mix Variety",
+    "notes": "Apricot, Red Apple, Red Berries",
+    "packs": [
+      {
+        "g": 100,
+        "p": 152500
+      },
+      {
+        "g": 150,
+        "p": 198500
+      },
+      {
+        "g": 200,
+        "p": 243500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/indragiri-drive-thermal-shock",
+    "img": "fg-indragiri-drive-thermal-shock.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-finca-don-obar-honey",
+    "name": "Finca Don Obar Honey",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Dark Room Fermentation Honey",
+    "family": "Fermented honey",
+    "masl": "1500-1600",
+    "region": "Mt. Papandayan, Garut, West Java",
+    "producer": "Finca Don Obar",
+    "variety": "Typica",
+    "notes": "Berries, Lime, Floral",
+    "packs": [
+      {
+        "g": 100,
+        "p": 152500
+      },
+      {
+        "g": 150,
+        "p": 198500
+      },
+      {
+        "g": 200,
+        "p": 243500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/finca-don-obar-honey",
+    "img": "fg-finca-don-obar-honey.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-bali-kintamani-heqa-natural",
+    "name": "Bali Kintamani HEQA Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Aerobic Natural",
+    "family": "Natural",
+    "masl": "1200-1400",
+    "region": "Belancan Village, Kintamani, Bali",
+    "producer": "HEQA Coffee",
+    "variety": "Yellow Caturra",
+    "notes": "Pomegranate, Red Apple, Pineapple",
+    "packs": [
+      {
+        "g": 100,
+        "p": 128500
+      },
+      {
+        "g": 150,
+        "p": 157250
+      },
+      {
+        "g": 200,
+        "p": 204500
+      },
+      {
+        "g": 500,
+        "p": 462500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/bali-kintamani-heqa-natural",
+    "img": "fg-bali-kintamani-heqa-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-bali-kintamani-heqa-honey",
+    "name": "Bali Kintamani HEQA Honey",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Yeast Inoculated Honey",
+    "family": "Fermented honey",
+    "masl": "1200-1400",
+    "region": "Belancan Village, Kintamani, Bali",
+    "producer": "HEQA Coffee",
+    "variety": "Cobra (Colombia–Brazil)",
+    "notes": "Orange, Brown Sugar, Caramel",
+    "packs": [
+      {
+        "g": 100,
+        "p": 112500
+      },
+      {
+        "g": 150,
+        "p": 154250
+      },
+      {
+        "g": 200,
+        "p": 200500
+      },
+      {
+        "g": 500,
+        "p": 363500
+      },
+      {
+        "g": 1000,
+        "p": 558500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/bali-kintamani-heqa-honey",
+    "img": "fg-bali-kintamani-heqa-honey.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-sisola-tana-luwu-lactic-honey",
+    "name": "Sisola Tana Luwu Lactic Honey",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Lactic Honey",
+    "family": "Fermented honey",
+    "masl": "1350",
+    "region": "Tana Luwu, South Sulawesi",
+    "producer": "Sisola Coffee",
+    "variety": "Mix Variety",
+    "notes": "Prunes, Orange, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 108500
+      },
+      {
+        "g": 150,
+        "p": 145250
+      },
+      {
+        "g": 200,
+        "p": 188500
+      },
+      {
+        "g": 500,
+        "p": 353500
+      },
+      {
+        "g": 1000,
+        "p": 533500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/sisola-tana-luwu-lactic-honey",
+    "img": "fg-sisola-tana-luwu-lactic-honey.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-sisola-tana-luwu-lactic-washed",
+    "name": "Sisola Tana Luwu Lactic Washed",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Lactic Washed",
+    "family": "Fermented washed",
+    "masl": "1350",
+    "region": "Tana Luwu, South Sulawesi",
+    "producer": "Sisola Coffee",
+    "variety": "Mix Variety",
+    "notes": "Orange, Red Apple, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 108500
+      },
+      {
+        "g": 150,
+        "p": 145250
+      },
+      {
+        "g": 200,
+        "p": 188500
+      },
+      {
+        "g": 500,
+        "p": 353500
+      },
+      {
+        "g": 1000,
+        "p": 533500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/sisola-tana-luwu-lactic-washed",
+    "img": "fg-sisola-tana-luwu-lactic-washed.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-sisola-tana-luwu-natural",
+    "name": "Sisola Tana Luwu Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1350",
+    "region": "Tana Luwu, South Sulawesi",
+    "producer": "Sisola Coffee",
+    "variety": "Mixed Variety",
+    "notes": "Red Apple, White Grape, Blood Orange",
+    "packs": [
+      {
+        "g": 100,
+        "p": 112500
+      },
+      {
+        "g": 150,
+        "p": 154250
+      },
+      {
+        "g": 200,
+        "p": 200500
+      },
+      {
+        "g": 500,
+        "p": 363500
+      },
+      {
+        "g": 1000,
+        "p": 558500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/sisola-tana-luwu-natural",
+    "img": "fg-sisola-tana-luwu-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-aceh-gayo-anoxia-natural-jacoweek-2026",
+    "name": "Aceh Gayo Anoxia Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anoxia Natural",
+    "family": "Fermented natural",
+    "masl": "1600",
+    "region": "Pantan Musara, Pegasing, Central Aceh",
+    "producer": "Hendra Maulizar",
+    "variety": "Long Berry",
+    "notes": "Tangerine, Red Apple, Sugarcane",
+    "packs": [
+      {
+        "g": 150,
+        "p": 175000
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/aceh-gayo-anoxia-natural-jacoweek-2026",
+    "img": "fg-aceh-gayo-anoxia-natural-jacoweek-2026.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-finca-don-obar-lini-s-natural",
+    "name": "Finca Don Obar Lini S Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Dark Room Natural",
+    "family": "Fermented natural",
+    "masl": "1600",
+    "region": "Mt. Papandayan, Garut, West Java",
+    "producer": "Finca Don Obar",
+    "variety": "Lini S",
+    "notes": "Strawberry, Mandarin Orange, Tea Like",
+    "packs": [
+      {
+        "g": 100,
+        "p": 152500
+      },
+      {
+        "g": 150,
+        "p": 198500
+      },
+      {
+        "g": 200,
+        "p": 243500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/finca-don-obar-lini-s-natural",
+    "img": "fg-finca-don-obar-lini-s-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-finca-don-obar-anaerobic-natural-96h",
+    "name": "Finca Don Obar Anaerobic Natural 96H",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural 96 Hours",
+    "family": "Fermented natural",
+    "masl": "1600",
+    "region": "Mt. Papandayan, Garut, West Java",
+    "producer": "Finca Don Obar",
+    "variety": "Mix Variety",
+    "notes": "Sweet Orange, Black Tea, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 112500
+      },
+      {
+        "g": 150,
+        "p": 154250
+      },
+      {
+        "g": 200,
+        "p": 200500
+      },
+      {
+        "g": 500,
+        "p": 363500
+      },
+      {
+        "g": 1000,
+        "p": 558500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/finca-don-obar-anaerobic-natural-96h",
+    "img": "fg-finca-don-obar-anaerobic-natural-96h.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-flores-gulang-anaerobic-natural",
+    "name": "Flores Gulang Anaerobic Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1300",
+    "region": "Gulang Village, Manggarai, Flores, East Nusa Tenggara",
+    "producer": "Tuang Coffee",
+    "variety": "Kartika - Lot 244",
+    "notes": "Orange, Red Berries, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 132500
+      },
+      {
+        "g": 150,
+        "p": 168500
+      },
+      {
+        "g": 200,
+        "p": 219500
+      },
+      {
+        "g": 500,
+        "p": 363500
+      },
+      {
+        "g": 1000,
+        "p": 558500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/flores-gulang-anaerobic-natural",
+    "img": "fg-flores-gulang-anaerobic-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-datar-gamblok-anaerobic-washed",
+    "name": "Datar Gamblok Anaerobic Washed",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Double Fermentation Washed Yeast Inoculation",
+    "family": "Fermented washed",
+    "masl": "1200-1300",
+    "region": "Pangalengan, West Java",
+    "producer": "Mountwa Coffee",
+    "variety": "P88, Hibrido de Timor",
+    "notes": "Apple, Orange, Sugarcane",
+    "packs": [
+      {
+        "g": 100,
+        "p": 108500
+      },
+      {
+        "g": 150,
+        "p": 146750
+      },
+      {
+        "g": 200,
+        "p": 190500
+      },
+      {
+        "g": 500,
+        "p": 353500
+      },
+      {
+        "g": 1000,
+        "p": 533500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/datar-gamblok-anaerobic-washed",
+    "img": "fg-datar-gamblok-anaerobic-washed.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-datar-gamblok-nitro-natural",
+    "name": "Datar Gamblok Nitro Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Nitrogen-Assisted Anaerobic Natural with Yeast Inoculation",
+    "family": "Fermented natural",
+    "masl": "1200-1300",
+    "region": "Pangalengan, West Java",
+    "producer": "Mountwa Coffee",
+    "variety": "P88, Hibrido de Timor",
+    "notes": "Raspberry, Tangerine, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 112500
+      },
+      {
+        "g": 150,
+        "p": 154250
+      },
+      {
+        "g": 200,
+        "p": 200500
+      },
+      {
+        "g": 500,
+        "p": 363500
+      },
+      {
+        "g": 1000,
+        "p": 558500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/datar-gamblok-nitro-natural",
+    "img": "fg-datar-gamblok-nitro-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-bali-natural",
+    "name": "Bali Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1300-1400",
+    "region": "Selulung, Bali",
+    "producer": "Raia Origins",
+    "variety": "Typica, USDA & Kopyol",
+    "notes": "Orange, Lime, Apple",
+    "packs": [
+      {
+        "g": 100,
+        "p": 112500
+      },
+      {
+        "g": 150,
+        "p": 152750
+      },
+      {
+        "g": 200,
+        "p": 198500
+      },
+      {
+        "g": 500,
+        "p": 353500
+      },
+      {
+        "g": 1000,
+        "p": 533500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/bali-natural",
+    "img": "fg-bali-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-brazil-santos-omni-roast",
+    "name": "Brazil Santos Omni Roast",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1000-1200",
+    "region": "Santos, São Paulo, Southern Brazil",
+    "variety": "Mix Variety",
+    "notes": "Orange, Nutty, Chocolate",
+    "packs": [
+      {
+        "g": 100,
+        "p": 94500
+      },
+      {
+        "g": 150,
+        "p": 133250
+      },
+      {
+        "g": 200,
+        "p": 172500
+      },
+      {
+        "g": 500,
+        "p": 315500
+      },
+      {
+        "g": 1000,
+        "p": 528500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/brazil-santos-omni-roast",
+    "img": "fg-brazil-santos-omni-roast.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-garut-extended-natural",
+    "name": "Garut Extended Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Extended Natural",
+    "family": "Fermented natural",
+    "masl": "1200-1700",
+    "region": "Garut, West Java",
+    "producer": "Adena Coffee",
+    "variety": "Typica & Catimor",
+    "notes": "Mango, Berries, Cacao",
+    "packs": [
+      {
+        "g": 100,
+        "p": 112500
+      },
+      {
+        "g": 150,
+        "p": 154250
+      },
+      {
+        "g": 200,
+        "p": 200500
+      },
+      {
+        "g": 500,
+        "p": 363500
+      },
+      {
+        "g": 1000,
+        "p": 558500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/garut-extended-natural",
+    "img": "fg-garut-extended-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-kerinci-natural-lactic",
+    "name": "Kerinci Natural Lactic",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Lactic Natural",
+    "family": "Fermented natural",
+    "masl": "1300-1500",
+    "region": "Bengkolan, Mt. Kerinci, Jambi",
+    "producer": "Kelompok Tani Rukun Saudara",
+    "variety": "Sigararutang, Andongsari, Lini S",
+    "notes": "Pineapple, Orange, Black Tea",
+    "packs": [
+      {
+        "g": 100,
+        "p": 122500
+      },
+      {
+        "g": 150,
+        "p": 160250
+      },
+      {
+        "g": 200,
+        "p": 208500
+      },
+      {
+        "g": 500,
+        "p": 398500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/kerinci-natural-lactic",
+    "img": "fg-kerinci-natural-lactic.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-colombia-la-miel-java-anaerobic-natural",
+    "name": "Colombia La Miel Java Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Natural",
+    "family": "Fermented natural",
+    "masl": "1750-1830",
+    "region": "San Agustin, Huila, Colombia",
+    "farm": "Finca La Miel",
+    "producer": "Miguel Botina",
+    "variety": "Java",
+    "notes": "Blood Orange, Red Berry, Apple",
+    "packs": [
+      {
+        "g": 15,
+        "p": 113500
+      },
+      {
+        "g": 50,
+        "p": 203500
+      },
+      {
+        "g": 100,
+        "p": 308500
+      },
+      {
+        "g": 200,
+        "p": 498500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/colombia-la-miel-java-anaerobic-natural",
+    "img": "fg-colombia-la-miel-java-anaerobic-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-colombia-inmaculada-pink-bourbon-honey",
+    "name": "Colombia Inmaculada Pink Bourbon Honey",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Honey",
+    "family": "Honey",
+    "masl": "1600",
+    "region": "Valle del Cauca, Colombia",
+    "producer": "Inmaculada Coffee Farms",
+    "variety": "Pink Bourbon",
+    "notes": "Berries, Red Apple, Caramel",
+    "packs": [
+      {
+        "g": 15,
+        "p": 83500
+      },
+      {
+        "g": 50,
+        "p": 198500
+      },
+      {
+        "g": 100,
+        "p": 298500
+      },
+      {
+        "g": 200,
+        "p": 428500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/colombia-inmaculada-pink-bourbon-honey",
+    "img": "fg-colombia-inmaculada-pink-bourbon-honey.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-colombia-pink-bourbon-decaf",
+    "name": "Colombia Pink Bourbon Decaf",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Washed, E. A. Decaffeinated",
+    "family": "Washed",
+    "masl": "1650-1850",
+    "region": "Huila, Colombia",
+    "producer": "Finca El Triunfo / Jose Uribe Lasso",
+    "variety": "Pink Bourbon",
+    "notes": "Starfruit, Pineapple, Botanical",
+    "packs": [
+      {
+        "g": 15,
+        "p": 80000
+      },
+      {
+        "g": 50,
+        "p": 195000
+      },
+      {
+        "g": 100,
+        "p": 295000
+      },
+      {
+        "g": 200,
+        "p": 425000
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/colombia-pink-bourbon-decaf",
+    "img": "fg-colombia-pink-bourbon-decaf.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-finca-de-berman-cm-hypoxia",
+    "name": "Finca De Berman CM Hypoxia",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Carbonic Maceration Hypoxia",
+    "family": "Fermented natural",
+    "masl": "1650",
+    "region": "Lamping Adi, Gunung Tilu, Pangalengan",
+    "producer": "Finca De Berman",
+    "variety": "Lini S795, Kartika",
+    "notes": "Pineapple, Green Apple, Orange",
+    "packs": [
+      {
+        "g": 100,
+        "p": 118500
+      },
+      {
+        "g": 150,
+        "p": 160250
+      },
+      {
+        "g": 200,
+        "p": 208500
+      },
+      {
+        "g": 500,
+        "p": 398500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/finca-de-berman-cm-hypoxia",
+    "img": "fg-finca-de-berman-cm-hypoxia.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-finca-de-berman-anaerobic-honey",
+    "name": "Finca De Berman Anaerobic Honey",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Anaerobic Honey",
+    "family": "Fermented honey",
+    "masl": "1600",
+    "region": "Kubang Sari, Mt. Tilu, Pangalengan",
+    "producer": "Finca De Berman",
+    "variety": "Lini S795, Kartika, P88",
+    "notes": "Lime, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 118500
+      },
+      {
+        "g": 150,
+        "p": 160250
+      },
+      {
+        "g": 200,
+        "p": 208500
+      },
+      {
+        "g": 500,
+        "p": 398500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/finca-de-berman-anaerobic-honey",
+    "img": "fg-finca-de-berman-anaerobic-honey.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-finca-de-berman-full-washed",
+    "name": "Finca De Berman Full Washed",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Full Washed",
+    "family": "Washed",
+    "masl": "1650",
+    "region": "Lamping Adi, Gunung Tilu, Pangalengan",
+    "producer": "Finca De Berman",
+    "variety": "Lini S795, Kartika, P88",
+    "notes": "Tamarind, Orange, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 112500
+      },
+      {
+        "g": 150,
+        "p": 154250
+      },
+      {
+        "g": 200,
+        "p": 200500
+      },
+      {
+        "g": 500,
+        "p": 363500
+      },
+      {
+        "g": 1000,
+        "p": 558500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/finca-de-berman-full-washed",
+    "img": "fg-finca-de-berman-full-washed.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-finca-de-berman-natural",
+    "name": "Finca De Berman Natural",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1600",
+    "region": "Kubang Sari, Gunung Tilu, Pangalengan",
+    "producer": "Finca De Berman",
+    "variety": "Lini S795, Kartika, P88",
+    "notes": "Red Berries, Orange, Pineapple",
+    "packs": [
+      {
+        "g": 100,
+        "p": 115500
+      },
+      {
+        "g": 150,
+        "p": 155250
+      },
+      {
+        "g": 200,
+        "p": 201500
+      },
+      {
+        "g": 500,
+        "p": 389500
+      },
+      {
+        "g": 1000,
+        "p": 586500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/finca-de-berman-natural",
+    "img": "fg-finca-de-berman-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-ethiopia-aricha-adorsi",
+    "name": "Ethiopia Aricha Adorsi",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1900-2100",
+    "region": "Aricha, Gedeo Zone, Ethiopia",
+    "producer": "Testi's Coffee Adorsi Washing Station",
+    "variety": "Heirloom & Kurume",
+    "notes": "Floral, Tangerine, Black Tea",
+    "packs": [
+      {
+        "g": 15,
+        "p": 88500
+      },
+      {
+        "g": 50,
+        "p": 156500
+      },
+      {
+        "g": 100,
+        "p": 261500
+      },
+      {
+        "g": 150,
+        "p": 373500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/ethiopia-aricha-adorsi",
+    "img": "fg-ethiopia-aricha-adorsi.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-colombia-decaf",
+    "name": "Colombia Decaf",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Washed, Ethyl Acetate Decaffeinated",
+    "family": "Washed",
+    "masl": "1200-1800",
+    "region": "Colombia",
+    "variety": "Typica & Caturra",
+    "notes": "Hint of Berries, Dark Chocolate (Low Acidity)",
+    "packs": [
+      {
+        "g": 150,
+        "p": 178250
+      },
+      {
+        "g": 200,
+        "p": 232500
+      },
+      {
+        "g": 500,
+        "p": 393500
+      },
+      {
+        "g": 1000,
+        "p": 583500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/colombia-decaf",
+    "img": "fg-colombia-decaf.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-gayo-avatara-carbonic-maceration-honey",
+    "name": "Gayo Avatara Carbonic Maceration Honey",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Carbonic Maceration Honey",
+    "family": "Fermented honey",
+    "masl": "1640",
+    "region": "Pantan Musara, Pegasing, Central Aceh",
+    "producer": "Hendra Maulizar",
+    "variety": "Typica, Abyssinia & Catimor",
+    "notes": "Dried Fruit, Pineapple, Red Berry",
+    "packs": [
+      {
+        "g": 100,
+        "p": 122500
+      },
+      {
+        "g": 150,
+        "p": 160250
+      },
+      {
+        "g": 200,
+        "p": 208500
+      },
+      {
+        "g": 500,
+        "p": 398500
+      },
+      {
+        "g": 1000,
+        "p": 598500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/gayo-avatara-carbonic-maceration-honey",
+    "img": "fg-gayo-avatara-carbonic-maceration-honey.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "fg-mekarwangi-honey",
+    "name": "Mekarwangi Honey",
+    "roaster": "Fugol Coffee Roasters",
+    "series": "Filter roast",
+    "process": "Honey Semi Anaerobic",
+    "family": "Fermented honey",
+    "masl": "1300-1500",
+    "region": "Mekarwangi, West Java",
+    "producer": "Mekarwangi Coffee",
+    "variety": "S795 & Sigararutang",
+    "notes": "Tamarind, Floral, Tea Like",
+    "packs": [
+      {
+        "g": 100,
+        "p": 132500
+      },
+      {
+        "g": 150,
+        "p": 168500
+      },
+      {
+        "g": 200,
+        "p": 219500
+      }
+    ],
+    "url": "https://fugolcoffeeroasters.com/products/mekarwangi-honey",
+    "img": "fg-mekarwangi-honey.webp",
+    "saved": "2026-12-29"
+  }
+]

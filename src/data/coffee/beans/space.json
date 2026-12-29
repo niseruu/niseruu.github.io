@@ -1,0 +1,332 @@
+[
+  {
+    "id": "gayo-apple-cider",
+    "name": "Gayo Apple Cider",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Anaerobic natural submerged",
+    "family": "Fermented natural",
+    "masl": "1700",
+    "region": "Bener Meriah, Aceh",
+    "farm": "BBMC (processor)",
+    "producer": "Cherries from 4 farmers",
+    "variety": "Bourbon, Ateng Super, Abyssinia",
+    "notes": "Apple, Strawberry, Nectarine, Sugarcane",
+    "packs": [
+      {
+        "g": 100,
+        "p": 105000
+      },
+      {
+        "g": 200,
+        "p": 159000
+      },
+      {
+        "g": 500,
+        "p": 269000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/gayo-apple-cider",
+    "img": "gayo-apple-cider.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "koke-shalaye",
+    "name": "Koke Shalaye",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Fully washed",
+    "family": "Washed",
+    "masl": "1972",
+    "region": "Yirgacheffe, Ethiopia",
+    "variety": "Local landraces, JARC 74",
+    "notes": "Jasmine, Lavender, Sugarcane",
+    "packs": [
+      {
+        "g": 100,
+        "p": 100000
+      },
+      {
+        "g": 200,
+        "p": 185000
+      },
+      {
+        "g": 500,
+        "p": 359000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/koke-shalaye",
+    "img": "koke-shalaye.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-72-hours-bangli",
+    "name": "72 Hours in Bangli",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Anaerobic natural 72H",
+    "family": "Fermented natural",
+    "masl": "1200",
+    "region": "Kintamani, Bali",
+    "variety": "Cobra, Kopyol",
+    "notes": "Blood Orange, Berries, Molasses",
+    "packs": [
+      {
+        "g": 200,
+        "p": 185000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/72-hours-in-bangli",
+    "img": "sp-72-hours-bangli.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-barisan-p88",
+    "name": "Barisan Mountains P88",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Anaerobic natural 72H",
+    "family": "Fermented natural",
+    "masl": "1250-1350",
+    "region": "Sidikalang, North Sumatra",
+    "variety": "P88",
+    "notes": "Peach, Pandan",
+    "packs": [
+      {
+        "g": 200,
+        "p": 160000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/barisan-mountains-p88",
+    "img": "sp-barisan-p88.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-gayo-jasmine-tea",
+    "name": "Gayo Jasmine Tea",
+    "roaster": "Space Roastery",
+    "series": "Single origin, with Astra Motor Yogyakarta",
+    "process": "Wet-hulled",
+    "family": "Wet-hulled",
+    "masl": "1300-1400",
+    "region": "Bener Meriah, Aceh",
+    "variety": "Ateng Super, Tim-Tim",
+    "notes": "Jasmine, Black Tea, Brown Sugar",
+    "packs": [
+      {
+        "g": 200,
+        "p": 150000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/gayo-jasmine-tea-space-roastery-x-astra-motor-yogyakarta",
+    "img": "sp-gayo-jasmine-tea.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-gelcha-kindu",
+    "name": "Gelcha Kindu",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "2049",
+    "region": "Yirgacheffe, Ethiopia",
+    "variety": "74110",
+    "notes": "Jasmine, Berries, Orange Peel",
+    "packs": [
+      {
+        "g": 500,
+        "p": 359000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/gelcha-kindu",
+    "img": "sp-gelcha-kindu.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-halu-choco-banana",
+    "name": "Halu Choco Banana",
+    "roaster": "Space Roastery",
+    "series": "Single origin, espresso roast",
+    "process": "Honey and full washed blend",
+    "family": "Honey",
+    "masl": "1300-1500",
+    "region": "Gununghalu, West Java",
+    "producer": "Mewangi Coffee",
+    "variety": "Ateng, S795, Sigararutang, P88",
+    "notes": "Banana, Chocolate, Tiramisu, Molasses",
+    "packs": [
+      {
+        "g": 200,
+        "p": 160000
+      },
+      {
+        "g": 1000,
+        "p": 410000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/halu-choco-banana",
+    "img": "sp-halu-choco-banana.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-halu-pink-banana",
+    "name": "Halu Pink Banana",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Honey",
+    "family": "Honey",
+    "masl": "1300-1500",
+    "region": "Gununghalu, West Java",
+    "producer": "Mewangi Coffee",
+    "variety": "Ateng, S795, Sigararutang, P88",
+    "notes": "Banana, Raw Honey, Peach, Caramel",
+    "packs": [
+      {
+        "g": 100,
+        "p": 90000
+      },
+      {
+        "g": 200,
+        "p": 160000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/halu-pink-banana",
+    "img": "sp-halu-pink-banana.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-kebun-suket-cm",
+    "name": "Kebun Suket Carbonic Maceration",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Natural carbonic maceration",
+    "family": "Fermented natural",
+    "masl": "1700",
+    "region": "East Java",
+    "variety": "Java, USDA",
+    "notes": "Lemon, Plum, Fermented Cassava",
+    "packs": [
+      {
+        "g": 100,
+        "p": 100000
+      },
+      {
+        "g": 200,
+        "p": 170000
+      },
+      {
+        "g": 500,
+        "p": 310000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/kebun-suket-carbonic-maceration",
+    "img": "sp-kebun-suket-cm.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-kebun-suket-nitro",
+    "name": "Kebun Suket Nitro Maceration",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Natural nitro maceration",
+    "family": "Fermented natural",
+    "masl": "1700",
+    "region": "Ijen Bondowoso, East Java",
+    "variety": "Java, USDA",
+    "notes": "Green Apple, Apricot, Pear",
+    "packs": [
+      {
+        "g": 100,
+        "p": 100000
+      },
+      {
+        "g": 200,
+        "p": 170000
+      },
+      {
+        "g": 500,
+        "p": 310000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/kebun-suket-nitro-maceration",
+    "img": "sp-kebun-suket-nitro.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-kintamani-orange",
+    "name": "Kintamani Orange",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Not disclosed (double roast)",
+    "region": "Bali",
+    "notes": "Orange, Pomelo, Lemon",
+    "packs": [
+      {
+        "g": 100,
+        "p": 85000
+      },
+      {
+        "g": 200,
+        "p": 159000
+      },
+      {
+        "g": 500,
+        "p": 259000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/kintamani-orange001",
+    "img": "sp-kintamani-orange.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-malabar-sub-zero",
+    "name": "Malabar Sub Zero",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Natural ice cold fermentation",
+    "family": "Fermented natural",
+    "masl": "1490",
+    "region": "West Java",
+    "variety": "Catimor",
+    "notes": "Hint of Banana, Yogurt",
+    "packs": [
+      {
+        "g": 500,
+        "p": 280000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/malabar-sub-zero",
+    "img": "sp-malabar-sub-zero.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "sp-miss-rwanda",
+    "name": "Miss Rwanda Caramel",
+    "roaster": "Space Roastery",
+    "series": "Single origin",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1700-2000",
+    "region": "Northern Province, Rwanda",
+    "variety": "Red Bourbon",
+    "notes": "Tomato, Caramel, Raspberry",
+    "packs": [
+      {
+        "g": 100,
+        "p": 105000
+      },
+      {
+        "g": 200,
+        "p": 185000
+      },
+      {
+        "g": 500,
+        "p": 360000
+      }
+    ],
+    "url": "https://spaceroastery.com/products/detail/miss-rwanda-caramel",
+    "img": "sp-miss-rwanda.webp",
+    "saved": "2026-12-29"
+  }
+]

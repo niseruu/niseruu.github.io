@@ -1,0 +1,962 @@
+[
+  {
+    "id": "nir-arjuna-hsn",
+    "name": "Arjuna Orange Bourbon HSN",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "HSN thermal fermentation",
+    "family": "Other fermented",
+    "masl": "1300",
+    "region": "Mount Arjuno, East Java",
+    "farm": "Arjuna Budug Asu",
+    "producer": "Gandiva",
+    "variety": "Orange Bourbon",
+    "notes": "Red Apple, Grape, Orange",
+    "packs": [
+      {
+        "g": 100,
+        "p": 69000
+      },
+      {
+        "g": 200,
+        "p": 111000
+      },
+      {
+        "g": 500,
+        "p": 239000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/arjuna-orange-bourbon-hsn-filter",
+    "img": "nir-arjuna-hsn.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-basha-bekele",
+    "name": "Ethiopia Basha Bekele Honey",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Honey",
+    "family": "Honey",
+    "masl": "2200",
+    "region": "Bensa, Sidama, Ethiopia",
+    "farm": "Basha Bekele",
+    "producer": "Basha Bekele",
+    "variety": "74158",
+    "notes": "Stone Fruit, Earl Grey, Sugar Cane, Ginger",
+    "packs": [
+      {
+        "g": 100,
+        "p": 177000
+      },
+      {
+        "g": 200,
+        "p": 322000
+      },
+      {
+        "g": 500,
+        "p": 744000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/ethiopia-basha-bekele-honey",
+    "img": "nir-basha-bekele.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-bodjongwaroe",
+    "name": "Bodjongwaroe Dark Room Yeast Natural",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Dark room natural yeast",
+    "family": "Fermented natural",
+    "masl": "1600-1700",
+    "region": "Pangalengan, West Java",
+    "farm": "Boedjongwaroe",
+    "producer": "Boedjongwaroe.Origin",
+    "variety": "Typica, HDT",
+    "notes": "Tangerine, Red Apple, Passion Fruit, Cacao Nibs",
+    "packs": [
+      {
+        "g": 100,
+        "p": 81000
+      },
+      {
+        "g": 200,
+        "p": 133000
+      },
+      {
+        "g": 500,
+        "p": 291000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/bodjongwaroe-dark-room-yeast-natural",
+    "img": "nir-bodjongwaroe.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-chevas-geisha",
+    "name": "Panama Chevas Geisha Natural",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1750",
+    "region": "El Salto, Boquete, Panama",
+    "farm": "Chevas Limited",
+    "producer": "José Luis Chevas",
+    "variety": "Geisha",
+    "notes": "Strawberry, Tangerine, Nectarine, Hibiscus, Raspberry",
+    "packs": [
+      {
+        "g": 100,
+        "p": 509000
+      },
+      {
+        "g": 200,
+        "p": 960000
+      },
+      {
+        "g": 500,
+        "p": 2278000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-chevas-geisha-natural-filter",
+    "img": "nir-chevas-geisha.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-corpachi-eth47",
+    "name": "Panama Corpachi ETH47 Natural Anaerobic TS",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Natural anaerobic TS",
+    "family": "Fermented natural",
+    "masl": "1450",
+    "region": "Cordillera, Chiriqui, Panama",
+    "farm": "Corpachi Farm",
+    "producer": "Edgar Guitterez",
+    "variety": "ETH47",
+    "notes": "Mango, Apple, Herbs",
+    "packs": [
+      {
+        "g": 100,
+        "p": 207000
+      },
+      {
+        "g": 200,
+        "p": 380000
+      },
+      {
+        "g": 500,
+        "p": 884000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-corpachi-eth47-natural-anaerobic-ts",
+    "img": "nir-corpachi-eth47.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-diviso-chiroso",
+    "name": "El Diviso Chiroso Special Selection",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Anaerobic natural, extended fermentation",
+    "family": "Fermented natural",
+    "masl": "1750-1850",
+    "region": "Huila, Colombia",
+    "farm": "El Diviso",
+    "producer": "Nestor and Adrian Lasso",
+    "variety": "Chiroso",
+    "notes": "Rose, Peppermint, Blackcurrant, Sunkist",
+    "packs": [
+      {
+        "g": 100,
+        "p": 193000
+      },
+      {
+        "g": 200,
+        "p": 353000
+      },
+      {
+        "g": 500,
+        "p": 819000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/el-diviso-chiroso-special-selection-lot",
+    "img": "nir-diviso-chiroso.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-diviso-ombligon",
+    "name": "El Diviso Ombligon Special Selection",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Anaerobic natural, extended fermentation",
+    "family": "Fermented natural",
+    "masl": "1750-1850",
+    "region": "Huila, Colombia",
+    "farm": "El Diviso",
+    "producer": "Nestor and Adrian Lasso",
+    "variety": "Ombligon",
+    "notes": "Plum, Lavender, Blueberries, Turkish Delight, Grape",
+    "packs": [
+      {
+        "g": 100,
+        "p": 179000
+      },
+      {
+        "g": 200,
+        "p": 325000
+      },
+      {
+        "g": 500,
+        "p": 753000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/el-diviso-ombligon-special-selection-lot",
+    "img": "nir-diviso-ombligon.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-diviso-sidra",
+    "name": "El Diviso Sidra Special Selection",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Anaerobic natural, extended fermentation",
+    "family": "Fermented natural",
+    "masl": "1750-1850",
+    "region": "Huila, Colombia",
+    "farm": "El Diviso",
+    "producer": "Nestor and Adrian Lasso",
+    "variety": "Sidra",
+    "notes": "Berries, Watermelon, Passion Fruit, Chocolate Liquor, Red Blossom",
+    "packs": [
+      {
+        "g": 100,
+        "p": 177000
+      },
+      {
+        "g": 200,
+        "p": 322000
+      },
+      {
+        "g": 500,
+        "p": 744000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/el-diviso-sidra-special-selection-lot",
+    "img": "nir-diviso-sidra.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-don-benjie",
+    "name": "Panama Don Benjie Pink Bourbon Washed Mandarino",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Washed",
+    "family": "Washed",
+    "masl": "1400-1550",
+    "region": "Bajo Mono, Boquete, Panama",
+    "farm": "Don Benjie",
+    "producer": "Benjamin de Dianous and Stefan Müller",
+    "variety": "Pink Bourbon",
+    "notes": "Blood Orange, Orange Blossom, Mango, Vanilla, Strawberry",
+    "packs": [
+      {
+        "g": 100,
+        "p": 328000
+      },
+      {
+        "g": 200,
+        "p": 613000
+      },
+      {
+        "g": 500,
+        "p": 1443000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-don-benjie-pink-bourbon-washed-mandarino",
+    "img": "nir-don-benjie.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-esmeralda-honey-6hc",
+    "name": "Panama Esmeralda Geisha Honey Leon 6HC",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Honey",
+    "family": "Honey",
+    "region": "Boquete, Panama",
+    "farm": "Hacienda La Esmeralda",
+    "producer": "Peterson family",
+    "variety": "Geisha",
+    "notes": "Strawberry, Blood Orange, Jasmine, Cherry, Tangerine",
+    "packs": [
+      {
+        "g": 100,
+        "p": 1216000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-hacienda-la-esmeralda-geisha-honey-leon-6hc",
+    "img": "nir-esmeralda-honey-6hc.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-esmeralda-washed-4fb",
+    "name": "Panama Esmeralda Geisha Washed Leon 4FB",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Washed",
+    "family": "Washed",
+    "region": "Boquete, Panama",
+    "farm": "Hacienda La Esmeralda",
+    "producer": "Peterson family",
+    "variety": "Geisha",
+    "notes": "Lemon, Mandarin, Jasmine, Honey, White Wine",
+    "packs": [
+      {
+        "g": 100,
+        "p": 721000
+      },
+      {
+        "g": 200,
+        "p": 1369000
+      },
+      {
+        "g": 500,
+        "p": 3258000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-hacienda-la-esmeralda-geisha-washed-leon-4fb",
+    "img": "nir-esmeralda-washed-4fb.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-esmeralda-washed-5fc",
+    "name": "Panama Esmeralda Geisha Washed Nido 5FC",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Washed",
+    "family": "Washed",
+    "region": "Boquete, Panama",
+    "farm": "Hacienda La Esmeralda",
+    "producer": "Peterson family",
+    "variety": "Geisha",
+    "notes": "Jasmine, Honey, Orange Blossom, Plum, Mandarin",
+    "packs": [
+      {
+        "g": 100,
+        "p": 4736000
+      },
+      {
+        "g": 200,
+        "p": 9094000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-hacienda-la-esmeralda-geisha-washed-nido-5fc",
+    "img": "nir-esmeralda-washed-5fc.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-eugenioides",
+    "name": "Coffea Eugenioides Finca Inmaculada",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Natural anaerobic",
+    "family": "Fermented natural",
+    "masl": "1750-2000",
+    "region": "Pichinde, Cali, Colombia",
+    "farm": "Finca Inmaculada",
+    "producer": "Camilo Merizalde",
+    "variety": "Coffea eugenioides",
+    "notes": "Stevia, Orange Candy, Passion Fruit, Papaya, Strawberry",
+    "packs": [
+      {
+        "g": 100,
+        "p": 2143000
+      },
+      {
+        "g": 200,
+        "p": 4105000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/coffea-eugenioides-finca-inmaculada-filter",
+    "img": "nir-eugenioides.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-gayo-honey-96h",
+    "name": "Gayo Honey Anaerobic 96H",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Honey anaerobic 96H",
+    "family": "Fermented honey",
+    "masl": "1600",
+    "region": "Gayo, Aceh",
+    "farm": "Gayo BBMC",
+    "producer": "Diko",
+    "variety": "Mixed",
+    "notes": "Stonefruit, Mangosteen, Raisin, Peach",
+    "packs": [
+      {
+        "g": 100,
+        "p": 55000
+      },
+      {
+        "g": 200,
+        "p": 84000
+      },
+      {
+        "g": 500,
+        "p": 174000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/gayo-honey-anaerobic-96h-filter",
+    "img": "nir-gayo-honey-96h.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-guava-infused",
+    "name": "Banyuwangi Guava Infused",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Washed, guava infused",
+    "family": "Infused",
+    "masl": "1100",
+    "region": "Banyuwangi, East Java",
+    "farm": "Bayu Lor",
+    "producer": "Bayu Lor",
+    "variety": "Mixed",
+    "notes": "Tangerine, Guava juice, Peach",
+    "packs": [
+      {
+        "g": 100,
+        "p": 70000
+      },
+      {
+        "g": 200,
+        "p": 112000
+      },
+      {
+        "g": 500,
+        "p": 241000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/banyuwangi-guava-infused",
+    "img": "nir-guava-infused.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-guji-hambella",
+    "name": "Ethiopia Guji Hambella Washed",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Washed",
+    "family": "Washed",
+    "masl": "2200-2400",
+    "region": "Hambella, Guji, Ethiopia",
+    "producer": "Various small Guji producers",
+    "variety": "74158",
+    "notes": "Jasmine, Strawberry, Passion Fruit, Earl Grey",
+    "packs": [
+      {
+        "g": 100,
+        "p": 67000
+      },
+      {
+        "g": 200,
+        "p": 108000
+      },
+      {
+        "g": 500,
+        "p": 231000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/ethiopia-guji-hambella-washed-filter",
+    "img": "nir-guji-hambella.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-gunung-jampang-cima",
+    "name": "Gunung Jampang Honey Cima",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Honey Cima yeast",
+    "family": "Fermented honey",
+    "masl": "1400-1600",
+    "region": "West Java",
+    "farm": "Gunung Jampang",
+    "producer": "Haris Trisnandar",
+    "variety": "Ateng, Sigararutang",
+    "notes": "Orange, Passion Fruit",
+    "packs": [
+      {
+        "g": 100,
+        "p": 66000
+      },
+      {
+        "g": 200,
+        "p": 106000
+      },
+      {
+        "g": 500,
+        "p": 226000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/gunung-jampang-honey-cima-filter",
+    "img": "nir-gunung-jampang-cima.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-gunung-tilu-akupuntur",
+    "name": "Gunung Tilu Natural Akupuntur",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Natural Akupuntur",
+    "family": "Natural",
+    "masl": "1400",
+    "region": "West Java",
+    "farm": "Gunung Tilu",
+    "producer": "Haris Trisnandar",
+    "variety": "Yellow Bourbon, Ateng, Ateng Coklat",
+    "notes": "Stonefruit, Orange, Watermelon",
+    "packs": [
+      {
+        "g": 100,
+        "p": 66000
+      },
+      {
+        "g": 200,
+        "p": 106000
+      },
+      {
+        "g": 500,
+        "p": 226000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/gunung-tilu-natural-akupuntur",
+    "img": "nir-gunung-tilu-akupuntur.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-gunung-tilu-intensio",
+    "name": "Gunung Tilu Natural Intensio",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Natural Intensio yeast",
+    "family": "Fermented natural",
+    "masl": "1400",
+    "region": "West Java",
+    "farm": "Gunung Tilu",
+    "producer": "Haris Trisnandar",
+    "variety": "Ateng, Yellow Bourbon",
+    "notes": "Black Tea, Brown Sugar, Berries, Red Apple",
+    "packs": [
+      {
+        "g": 100,
+        "p": 66000
+      },
+      {
+        "g": 200,
+        "p": 106000
+      },
+      {
+        "g": 500,
+        "p": 226000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/gunung-tilu-natural-intensio-filter",
+    "img": "nir-gunung-tilu-intensio.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-hachi-kiyora",
+    "name": "Panama Hachi Caturra Kiyora",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Kiyora (reverse submerged washed)",
+    "family": "Washed",
+    "masl": "1400-1600",
+    "region": "Jurutungo, Chiriqui, Panama",
+    "farm": "Rocky Mountain Farm",
+    "producer": "Allan Hartmann and Diego Bermudez",
+    "variety": "Caturra",
+    "notes": "Sweet Chocolate, Floral, Black Tea, Stone Fruit",
+    "packs": [
+      {
+        "g": 100,
+        "p": 210000
+      },
+      {
+        "g": 200,
+        "p": 386000
+      },
+      {
+        "g": 500,
+        "p": 898000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-hachi-caturra-kiyora",
+    "img": "nir-hachi-kiyora.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-kaffa-geisha-natural",
+    "name": "Ethiopia Kaffa Geisha Natural",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "1800",
+    "region": "Kaffa Forest, Ethiopia",
+    "producer": "Various small producers",
+    "variety": "Geisha",
+    "notes": "Jasmine, Strawberry, Mango, Papaya",
+    "packs": [
+      {
+        "g": 100,
+        "p": 68000
+      },
+      {
+        "g": 200,
+        "p": 108000
+      },
+      {
+        "g": 500,
+        "p": 231000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/ethiopia-kaffa-geisha-natural-filter",
+    "img": "nir-kaffa-geisha-natural.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-kaffa-geisha-washed",
+    "name": "Kaffa Geisha Washed",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Washed",
+    "family": "Washed",
+    "masl": "1800",
+    "region": "Kaffa Forest, Ethiopia",
+    "farm": "Kaffa Co-Op",
+    "producer": "Kaffa Co-Op",
+    "variety": "Geisha",
+    "notes": "Floral, Stone Fruit, Sugarcane, Peach",
+    "packs": [
+      {
+        "g": 100,
+        "p": 70000
+      },
+      {
+        "g": 200,
+        "p": 113000
+      },
+      {
+        "g": 500,
+        "p": 242000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/kaffa-geisha-washed",
+    "img": "nir-kaffa-geisha-washed.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-lamastus-elida",
+    "name": "Panama Lamastus Elida Geisha Natural ASD RF2D Parque",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Natural ASD RF2D",
+    "family": "Fermented natural",
+    "masl": "1700-2060",
+    "region": "Alto Quiel, Boquete, Panama",
+    "farm": "Elida Estate",
+    "producer": "Lamastus family",
+    "variety": "Geisha",
+    "notes": "Apricot, Passionfruit, Tangerine, Strawberry",
+    "packs": [
+      {
+        "g": 100,
+        "p": 792000
+      },
+      {
+        "g": 200,
+        "p": 1505000
+      },
+      {
+        "g": 500,
+        "p": 3585000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-lamastus-elida-geisha-natural-asd-rf2d-parque",
+    "img": "nir-lamastus-elida.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-lerida-geisha",
+    "name": "Panama Lerida Esplendorosa Geisha Washed",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Washed",
+    "family": "Washed",
+    "masl": "1600-2000",
+    "region": "Alto Quiel and Jaramillo, Boquete, Panama",
+    "farm": "Finca Lerida",
+    "producer": "Maria Antonella Amoruso",
+    "variety": "Geisha",
+    "notes": "Jasmine, Mandarin, Peach, Honey, Blood Orange",
+    "packs": [
+      {
+        "g": 100,
+        "p": 509000
+      },
+      {
+        "g": 200,
+        "p": 960000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-lerida-esplendorosa-geisha-washed-filter",
+    "img": "nir-lerida-geisha.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-liberica-jb",
+    "name": "Liberica JB Natural Vacuum Seal",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Natural vacuum seal",
+    "family": "Fermented natural",
+    "masl": "500-600",
+    "region": "Kendal, Central Java",
+    "farm": "Kendal",
+    "producer": "Reza Nurullah",
+    "variety": "Liberica",
+    "notes": "Passion Fruit, Orange, Guava",
+    "packs": [
+      {
+        "g": 100,
+        "p": 83000
+      }
+    ],
+    "stock": "Sold out",
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/liberica-jb-natural-vacuum-seal-filter",
+    "img": "nir-liberica-jb.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-lunamova",
+    "name": "Lunamova Natural Nitro Maceration 120H",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Natural nitro maceration 120H",
+    "family": "Fermented natural",
+    "masl": "1500-1600",
+    "region": "Ijen, East Java",
+    "farm": "Masiyan Coffee Farm",
+    "producer": "Beanfreak Picker",
+    "variety": "Andungsari, USDA, Java",
+    "notes": "Grape, Strawberry, Rose, Chocolate Praline",
+    "packs": [
+      {
+        "g": 100,
+        "p": 68000
+      },
+      {
+        "g": 200,
+        "p": 110000
+      },
+      {
+        "g": 500,
+        "p": 235000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/lunamova-natural-nitro-maceration-120h",
+    "img": "nir-lunamova.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-mi-finquita",
+    "name": "Panama Volcan Mi Finquita Typica Natural",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Natural (SHB)",
+    "family": "Natural",
+    "masl": "1650-2000",
+    "region": "Volcan, Chiriqui, Panama",
+    "farm": "Mi Finquita",
+    "producer": "Mi Finquita",
+    "variety": "Typica",
+    "notes": "Floral, Coffee Blossom, Tangerine, Berries",
+    "packs": [
+      {
+        "g": 100,
+        "p": 171000
+      },
+      {
+        "g": 200,
+        "p": 310000
+      },
+      {
+        "g": 500,
+        "p": 715000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/panama-volcan-mi-finquita-typica-natural",
+    "img": "nir-mi-finquita.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-mullugeta-muntasha",
+    "name": "Ethiopia Mullugeta Muntasha Slow Dried Natural",
+    "roaster": "NiR Coffee",
+    "series": "Limited",
+    "process": "Slow dry natural",
+    "family": "Natural",
+    "masl": "2000",
+    "region": "Arbegona, Sidama, Ethiopia",
+    "farm": "Mullugeta Muntasha",
+    "producer": "Various small producers",
+    "variety": "74158",
+    "notes": "Strawberry, Passion Fruit, Nectar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 140000
+      },
+      {
+        "g": 200,
+        "p": 250000
+      },
+      {
+        "g": 500,
+        "p": 573000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/limited/filter/ethiopia-mullugeta-muntasha-slow-dried-natural",
+    "img": "nir-mullugeta-muntasha.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-peach-infused",
+    "name": "Banyuwangi Peach Infused",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Washed, peach infused",
+    "family": "Infused",
+    "masl": "1100",
+    "region": "Banyuwangi, East Java",
+    "farm": "Bayu Lor",
+    "producer": "Bayu Lor",
+    "variety": "Mixed",
+    "notes": "Peach Candy, Orange, Sugarcane",
+    "packs": [
+      {
+        "g": 100,
+        "p": 68000
+      },
+      {
+        "g": 200,
+        "p": 108000
+      },
+      {
+        "g": 500,
+        "p": 231000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/banyuwangi-peach-infused",
+    "img": "nir-peach-infused.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-toraja-bittuang",
+    "name": "Toraja Bittuang Full Washed",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Full washed",
+    "family": "Washed",
+    "masl": "1400-1600",
+    "region": "Bittuang, Tana Toraja",
+    "farm": "Bittuang",
+    "producer": "Aluk Coffee",
+    "variety": "Mixed",
+    "notes": "Stone Fruit, Tea Blossom, Peach, Tangerine",
+    "packs": [
+      {
+        "g": 100,
+        "p": 60000
+      },
+      {
+        "g": 200,
+        "p": 95000
+      },
+      {
+        "g": 500,
+        "p": 199000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/toraja-bittuang-full-washed",
+    "img": "nir-toraja-bittuang.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-toraja-pango-pango",
+    "name": "Toraja Pango-Pango Full Washed",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Full washed",
+    "family": "Washed",
+    "masl": "1400-1600",
+    "region": "Tana Toraja",
+    "farm": "Pango-Pango",
+    "producer": "Aluk Coffee",
+    "variety": "Mixed",
+    "notes": "Grapefruit, Lemon, Sugarcane",
+    "packs": [
+      {
+        "g": 100,
+        "p": 62000
+      },
+      {
+        "g": 200,
+        "p": 98000
+      },
+      {
+        "g": 500,
+        "p": 206000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/toraja-pango-pango-full-washed",
+    "img": "nir-toraja-pango-pango.webp",
+    "saved": "2026-12-29"
+  },
+  {
+    "id": "nir-toraja-pulu-pulu",
+    "name": "Toraja Pulu-Pulu Natural",
+    "roaster": "NiR Coffee",
+    "series": "Daily",
+    "process": "Natural",
+    "family": "Natural",
+    "masl": "2000",
+    "region": "Toraja",
+    "farm": "Pulu-Pulu",
+    "producer": "Aluk Coffee",
+    "variety": "Mixed",
+    "notes": "Cocoa Nibs, Apple, Grapefruit, Brown Sugar",
+    "packs": [
+      {
+        "g": 100,
+        "p": 79000
+      },
+      {
+        "g": 200,
+        "p": 129000
+      },
+      {
+        "g": 500,
+        "p": 282000
+      }
+    ],
+    "url": "https://nircoffee.id/en-id/shop/daily/filter/toraja-pulu-pulu-natural-filter",
+    "img": "nir-toraja-pulu-pulu.webp",
+    "saved": "2026-12-29"
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "weights": {
+    "sweet": 1,
+    "fruit": 1,
+    "aroma": 1,
+    "acid": 1,
+    "clean": 1
+  },
+  "match": {
+    "notes": 3,
+    "process": 3,
+    "masl": 1,
+    "origin": 1,
+    "dislikes": {
+      "tea": 1.2,
+      "citrus": 0.8,
+      "chocolate": 0.8
+    }
+  },
+  "removed": {}
+}

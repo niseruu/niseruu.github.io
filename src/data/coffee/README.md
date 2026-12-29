@@ -1,0 +1,86 @@
+# Coffee Bank
+
+The page is `/tools/coffee`. Beans are JSON files in this folder. Ratings, settings and removed beans live in the Cloudflare D1 database `coffee-bank`.
+
+## Add a roaster
+
+1. Put one JSON file in `src/data/coffee/beans/`, e.g. `my-roaster.json`. It holds a list of beans.
+2. Put its photos in `src/assets/coffee/`, as `.webp`.
+3. Run `npm run build`. It stops with a clear message if an id is invalid or used twice.
+
+```json
+[
+  {
+    "id": "my-roaster-gayo-honey",
+    "name": "Gayo Honey",
+    "roaster": "My Roaster",
+    "series": "Filter roast",
+    "process": "Anaerobic honey",
+    "family": "Honey",
+    "masl": "1500-1700",
+    "region": "Bener Meriah, Aceh",
+    "farm": "",
+    "producer": "",
+    "variety": "Bourbon",
+    "notes": "Peach, Honey, Black Tea",
+    "packs": [{ "g": 100, "p": 105000 }, { "g": 200, "p": 159000 }],
+    "url": "https://example.com/gayo-honey",
+    "img": "my-roaster-gayo-honey.webp"
+  }
+]
+```
+
+- `id`, `name` and `roaster` are required. Ids use lowercase letters, digits and hyphens. Never change one later: ratings link to it.
+- `family` fills the Process filter, so reuse an existing value where one fits.
+- `notes` is separated by commas. The match prediction reads it, along with `process`, `masl` and `region`.
+- `packs` holds grams (`g`) and the price in rupiah (`p`).
+
+## Photos
+
+The photos belong to the roasters, so `SHOW_ROASTER_PHOTOS` in `config.ts` is off and `src/assets/coffee/*.webp` is ignored by git (this repository is public). While the flag is off, no photo is included in the build.
+
+Once you have permission: remove the `src/assets/coffee/*.webp` line from `.gitignore`, set the flag to `true`, and commit both with the photos.
+
+## First-time setup
+
+Create the database and paste the printed id into `database_id` in `wrangler.toml`:
+
+```bash
+npx wrangler@4 d1 create coffee-bank
+```
+
+Create the tables, then load the first ratings. The seed only ever loads once, so running it again changes nothing.
+
+```bash
+npm run coffee:migrate -- --remote
+npm run coffee:seed -- --remote
+```
+
+Set the two secrets (at least 20 characters each). Find the project name with `npx wrangler@4 pages project list`.
+
+```bash
+npx wrangler@4 pages secret put COFFEE_PASSPHRASE --project-name <project>
+npx wrangler@4 pages secret put COFFEE_SESSION_KEY --project-name <project>
+```
+
+Secrets take effect on the next deployment. Log in at `/tools/coffee/login`. A session lasts 7 days, and changing either secret ends every session.
+
+## Local preview
+
+Put `COFFEE_PASSPHRASE=...` and `COFFEE_SESSION_KEY=...` in `.dev.vars` (ignored by git), then:
+
+```bash
+npm run coffee:migrate -- --local
+npm run coffee:seed -- --local
+npm run coffee:preview
+```
+
+`npm run dev` shows the beans but not the ratings, because it doesn't run the functions. Run the tests with `npm run test:coffee`.
+
+## Backups and removed beans
+
+**Export JSON** on the page (owner only) downloads the ratings, settings and removed beans. To bring back a removed bean after its Undo button is gone:
+
+```bash
+npx wrangler@4 d1 execute coffee-bank --remote --command "DELETE FROM coffee_removed_beans WHERE id = 'the-bean-id'"
+```

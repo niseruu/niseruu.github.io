@@ -1,0 +1,94 @@
+[
+  {
+    "id": "banyuwangi-peach-infused",
+    "again": "No",
+    "at": 1798521600000,
+    "bag": "Peach candy, orange, sugarcane",
+    "bean": "nir-peach-infused",
+    "date": "",
+    "how": "Brewed",
+    "name": "Banyuwangi Peach Infused",
+    "notes": "Peach and bitterness. The taste is mostly aroma, peach aroma. Didn't like the acidity: flat, but not sharp.",
+    "price": "68000",
+    "process": "Washed, peach infused",
+    "r": {
+      "acid": 3,
+      "aroma": 5,
+      "clean": 1,
+      "fruit": 2,
+      "sweet": 3
+    },
+    "recipe": "",
+    "roaster": "NiR Coffee",
+    "served": "Iced"
+  },
+  {
+    "id": "gayo-apple-cider",
+    "again": "Yes",
+    "at": 1,
+    "bag": "Apple, strawberry, nectarine, sugarcane",
+    "bean": "gayo-apple-cider",
+    "date": "2026-12-29",
+    "how": "Brewed",
+    "name": "Gayo Apple Cider",
+    "notes": "Tasted bitter-free. My daily pick.",
+    "price": "",
+    "process": "Anaerobic natural submerged",
+    "r": {
+      "acid": 5,
+      "aroma": 2,
+      "clean": 5,
+      "fruit": 5,
+      "sweet": 4
+    },
+    "recipe": "",
+    "roaster": "Space Roastery",
+    "served": "Iced"
+  },
+  {
+    "id": "koke-shalaye",
+    "again": "No",
+    "at": 4,
+    "bag": "Jasmine, Lavender, Sugarcane",
+    "bean": "koke-shalaye",
+    "date": "",
+    "how": "Brewed",
+    "name": "Koke Shalaye (Yirgacheffe)",
+    "notes": "Light roast. Tasted bitter to me.",
+    "price": "",
+    "process": "Washed",
+    "r": {
+      "acid": 3,
+      "aroma": 4,
+      "clean": 3,
+      "fruit": 2,
+      "sweet": 3
+    },
+    "recipe": "",
+    "roaster": "Space Roastery",
+    "served": "Iced"
+  },
+  {
+    "id": "lunamova-120h",
+    "again": "Maybe",
+    "at": 2,
+    "bag": "Grape, strawberry, rose, chocolate praline",
+    "bean": "nir-lunamova",
+    "date": "",
+    "how": "Brewed",
+    "name": "Lunamova Natural Nitro Maceration 120H",
+    "notes": "Bright acidity first, then it mellows out into rose water, then a slight bitter finish. Very complex, lots of character, but not what I want daily.",
+    "price": "68000",
+    "process": "Natural nitro maceration",
+    "r": {
+      "acid": 4,
+      "aroma": 3,
+      "clean": 3,
+      "fruit": 4,
+      "sweet": 4
+    },
+    "recipe": "",
+    "roaster": "NiR Coffee",
+    "served": "Iced"
+  }
+]
