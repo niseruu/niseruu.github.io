@@ -60,7 +60,7 @@ const cup = { name: "Test", r: { aroma: 4, flavor: 4, finish: 4, acid: 4, sweet:
 
 const WRITES = [
   ["POST", "/ratings"], ["PUT", "/ratings/x"], ["DELETE", "/ratings/x"],
-  ["PUT", "/settings/match"],
+  ["PUT", "/settings/match"], ["PUT", "/settings/recipes"],
   ["PUT", "/beans/x"], ["DELETE", "/beans/x"],
   ["POST", "/logout"], ["PATCH", "/ratings/x"], ["POST", "/anything-new"],
 ];
@@ -183,6 +183,18 @@ test("a place on the map is saved, changed and cleared", async () => {
   for (const spot of [[2, 0], [0], "0,0", [0, "1"], [0, null], [NaN, 0]]) {
     assert.equal((await call(env, "POST", "/ratings", { cookie, body: { ...cup, spot } })).status, 400, JSON.stringify(spot));
   }
+});
+
+test("saved recipes are cleaned, limited and read back", async () => {
+  const env = makeEnv();
+  const cookie = await session(env);
+  const save = (list) => call(env, "PUT", "/settings/recipes", { cookie, body: { list } });
+  assert.deepEqual((await (await save([" 20 g, 93°C ", "20 g, 93°C", "", "V60 <b>"])).json()).value.list, ["20 g, 93°C", "V60 <b>"]);
+  assert.deepEqual((await (await call(env, "GET", "")).json()).settings.recipes.list, ["20 g, 93°C", "V60 <b>"]);
+  for (const bad of [undefined, "x", [5], ["x".repeat(201)], Array.from({ length: 31 }, (_, i) => `r${i}`)]) {
+    assert.equal((await save(bad)).status, 400);
+  }
+  assert.equal((await save([])).status, 200);
 });
 
 test("the quality migration keeps every rating as it was", () => {

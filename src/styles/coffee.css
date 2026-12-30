@@ -204,6 +204,8 @@
 .coffee-form .action-button:disabled { cursor: wait; opacity: .55; }
 .coffee-form .coffee-details { margin: 0; }
 .coffee-form .coffee-details > div { gap: 1.1rem; }
+.coffee-recipe { display: grid; justify-items: start; gap: .7rem; }
+.coffee-recipe .coffee-field { width: 100%; }
 .coffee-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
 .coffee-pick { min-width: 0; margin: 0; border: 0; padding: 0; }
 .coffee-pick > div { position: relative; display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; border: 1px solid var(--ink); background: var(--paper); }

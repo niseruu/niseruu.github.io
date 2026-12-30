@@ -93,7 +93,7 @@ npm run coffee:preview
 
 In the export and the database, `mine` is my score. The six parts of Quality are `aroma`, `flavor`, `finish` (aftertaste), `acid`, `sweet` and `body` (mouthfeel). 0 means not scored. `spot` is the place on the coffee map, from -1 to 1: acidity leads to sweetness leads, then delicate to intense. It is `null` until I place the coffee, and the page then guesses it from the bag (`src/scripts/coffee/map.ts`).
 
-`fruit` and `clean` (bitterness the other way round: 5 is not bitter) are from the first form. They only count in the Quality of coffees that don't have all six parts yet. A `weights` setting from that time may still be there, and nothing reads it.
+`fruit` and `clean` (bitterness the other way round: 5 is not bitter) are from the first form. They only count in the Quality of coffees that don't have all six parts yet. Saved recipes are the `recipes` setting. A `weights` setting from that time may still be there, and nothing reads it.
 
 Ratings live in `coffee_ratings_v2`. The older `coffee_ratings` table is only a copy from before scores had decimals.
 

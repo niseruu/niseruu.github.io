@@ -8,6 +8,7 @@ const CHOICES = {
   served: ["Iced", "Hot"],
   again: ["Yes", "Maybe", "No"],
 };
+const MAX_RECIPES = 30;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
 export const isId = (value) => typeof value === "string" && ID_RE.test(value);
@@ -114,6 +115,15 @@ function strengths(input, keys) {
   );
 }
 
+/** My saved recipes, in the order I saved them. */
+function recipes(input) {
+  if (!Array.isArray(input.list)) fail('"list" must hold the recipes.');
+  const list = [...new Set(input.list.map((recipe) => text({ recipe }, "recipe", TEXT_LIMITS.recipe)))].filter(Boolean);
+  if (list.length > MAX_RECIPES) fail(`You can save up to ${MAX_RECIPES} recipes. Forget one first.`);
+  return { list };
+}
+
 export const settingParsers = {
   match: (input) => strengths(input, MATCH_FEATURES),
+  recipes,
 };

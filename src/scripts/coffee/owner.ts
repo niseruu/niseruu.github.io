@@ -69,7 +69,12 @@ const formMarkup = html`
       <summary>Recipe, price and date</summary>
       <div>
         <label class="coffee-field"><span>Notes on the bag</span><input name="bag" maxlength="200" /></label>
-        <label class="coffee-field"><span>Recipe</span><input name="recipe" maxlength="200" placeholder="20 g, 93°C, immersion, 175 g + 125 g ice" /></label>
+        <div class="coffee-recipe">
+          <label class="coffee-field" id="recipe-saved" hidden><span>Saved recipes</span><select></select></label>
+          <label class="coffee-field"><span>Recipe</span><input name="recipe" maxlength="200" placeholder="20 g, 93°C, immersion, 175 g + 125 g ice" /></label>
+          <button type="button" class="coffee-button" id="recipe-keep" hidden></button>
+          <p class="coffee-why" id="recipe-message" role="status"></p>
+        </div>
         <div class="coffee-pair">
           <label class="coffee-field"><span>Price paid (Rp)</span><input name="paid" inputmode="numeric" maxlength="12" aria-describedby="form-per" /></label>
           <label class="coffee-field"><span>For how many grams</span><input name="grams" inputmode="numeric" maxlength="7" aria-describedby="form-per" /></label>
@@ -169,6 +174,44 @@ export function enableOwner(view: CoffeeView) {
       : /[1-9]/.test(grams) ? "Add the price to get the price per 100 g."
       : "The price per 100 g is worked out from these two.";
   };
+  // Saved recipes: pick one to fill the field. The button saves what is typed, or forgets it if already saved.
+  const recipePicker = view.find("recipe-saved").querySelector("select")!;
+  const recipeButton = view.find<HTMLButtonElement>("recipe-keep");
+  const recipeMessage = (text: string) => (view.find("recipe-message").textContent = text);
+  const showRecipes = () => {
+    const { recipes } = view.state;
+    const typed = input("recipe").value.trim();
+    view.find("recipe-saved").hidden = !recipes.length;
+    paint(recipePicker, [html`<option value="">Choose a recipe</option>`, ...recipes.map((recipe) => html`<option value="${recipe}">${recipe}</option>`)]);
+    recipePicker.value = recipes.includes(typed) ? typed : "";
+    recipeButton.hidden = !typed;
+    recipeButton.textContent = recipes.includes(typed) ? "Forget this recipe" : "Save this recipe";
+  };
+  recipePicker.addEventListener("change", () => {
+    if (recipePicker.value) input("recipe").value = recipePicker.value;
+    recipeMessage("");
+    showRecipes();
+  });
+  input("recipe").addEventListener("input", () => {
+    recipeMessage("");
+    showRecipes();
+  });
+  recipeButton.addEventListener("click", async () => {
+    const typed = input("recipe").value.trim();
+    const { recipes } = view.state;
+    const saved = recipes.includes(typed);
+    recipeButton.disabled = true;
+    try {
+      const list = saved ? recipes.filter((recipe) => recipe !== typed) : [...recipes, typed];
+      view.state.recipes = (await send("PUT", "/settings/recipes", { list })).value.list;
+      recipeMessage(saved ? "Recipe forgotten. Coffees logged with it keep it." : "Recipe saved. Pick it next time.");
+    } catch (error) {
+      recipeMessage((error as Error).message);
+    }
+    recipeButton.disabled = false;
+    showRecipes();
+  });
+
   const fill = (rating: Partial<Rating>, id = "", beanId = "") => {
     form.reset();
     editing = id;
@@ -185,6 +228,8 @@ export function enableOwner(view: CoffeeView) {
     input("spot-x").value = String(x * 100);
     input("spot-y").value = String(y * 100);
     showDecimals();
+    recipeMessage("");
+    showRecipes();
     form.querySelector("details")!.open = !!(id && (data.bag || data.recipe || data.paid || data.date));
     view.find("form-title").textContent = id ? "Edit coffee" : "Log a coffee";
     view.find("form-save").firstElementChild!.textContent = id ? "Save changes" : "Save coffee";

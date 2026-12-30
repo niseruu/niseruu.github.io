@@ -12,7 +12,7 @@ const toRating = (row) => ({
   r: Object.fromEntries(ASPECTS.map((aspect) => [aspect, row[aspect]])),
 });
 
-/** ratings[], settings { match } and removed { id: 1 }. An older "weights" setting may still be there, unused. */
+/** ratings[], settings { match, recipes } and removed { id: 1 }. An older "weights" setting may still be there, unused. */
 export async function readState(db) {
   const [ratings, settings, removed] = await db.batch([
     db.prepare("SELECT * FROM coffee_ratings_v2 ORDER BY id"),

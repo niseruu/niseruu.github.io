@@ -19,6 +19,7 @@ async function start() {
     view.state = {
       ratings: data.ratings,
       match: { ...DEFAULT_MATCH, ...data.settings.match },
+      recipes: data.settings.recipes?.list ?? [],
       removed: data.removed,
     };
     view.online = true;

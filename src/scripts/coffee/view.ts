@@ -9,7 +9,7 @@ import { MAP_FROM, place, spread } from "./map";
 import { roasterLogos } from "../../data/coffee/logos";
 import type { Bean, MatchSettings, Rating, Spot } from "./types";
 
-export type State = { ratings: Rating[]; match: MatchSettings; removed: Record<string, 1> };
+export type State = { ratings: Rating[]; match: MatchSettings; recipes: string[]; removed: Record<string, 1> };
 
 /** Extra controls the owner module adds. Visitors never load that module, so this stays null for them. */
 export type OwnerControls = {
@@ -33,7 +33,7 @@ const niceDate = (value?: string) => {
 };
 
 export class CoffeeView {
-  state: State = { ratings: [], match: { ...DEFAULT_MATCH }, removed: {} };
+  state: State = { ratings: [], match: { ...DEFAULT_MATCH }, recipes: [], removed: {} };
   owner: OwnerControls | null = null;
   /** False when the API could not be reached: beans still show, without scores. */
   online = false;
