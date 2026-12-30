@@ -321,13 +321,16 @@ test("predictions learn from my score, and from quality only until there is one"
   assert.deepEqual(answers(rows.map((row) => ({ ...row, r: flat(5) }))).slice(0, 5), answers(rows).slice(0, 5), "quality changes nothing");
 });
 
-test("the map guess puts coffees on the side their bag suggests", () => {
+test("the map guess says what leads and how intense it is", () => {
   const at = (id) => place(beans.find((item) => item.id === id));
-  // Space Roastery's own map: Gayo Apple Cider is sweet and complex, Gelcha Kindu sweet and simple.
-  const [gayo, gelcha] = [at("gayo-apple-cider"), at("sp-gelcha-kindu")];
-  assert.ok(gayo[0] > 0 && gayo[1] > 0, String(gayo));
-  assert.ok(gelcha[0] > 0 && gelcha[1] < 0, String(gelcha));
-  assert.ok(at("sp-kintamani-orange")[0] < -0.4, "orange, pomelo and lemon are acidic");
+  // Space Roastery's own map puts both of these on the sweet side.
+  assert.ok(at("gayo-apple-cider")[0] > 0 && at("sp-gelcha-kindu")[0] > 0);
+  assert.ok(at("sp-kintamani-orange")[0] < -0.4, "orange, pomelo and lemon: acidity leads");
+  const intensity = (notes, process) => place({ notes, process })[1];
+  assert.ok(intensity("Winey, Dark Chocolate", "Anaerobic natural") > 0.4);
+  assert.ok(intensity("Jasmine, Black Tea", "Washed") < -0.4);
+  assert.ok(intensity("Apple, Peach", "Anaerobic natural") > intensity("Apple, Peach", "Washed"), "fermented is more intense");
+  assert.equal(intensity("Apple", "Natural"), intensity("Apple, Peach, Cherry, Orange", "Natural"), "more notes on the bag change nothing");
   for (const item of [...beans, {}, { notes: "qwerty" }]) assert.ok(place(item).every((value) => Math.abs(value) <= 0.9), item.id);
 });
 

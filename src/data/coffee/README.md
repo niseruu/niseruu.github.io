@@ -91,7 +91,7 @@ npm run coffee:preview
 
 ## Backups and removed beans
 
-In the export and the database, `mine` is my score. The six parts of Quality are `aroma`, `flavor`, `finish` (aftertaste), `acid`, `sweet` and `body` (mouthfeel). 0 means not scored. `spot` is the place on the coffee map, from -1 to 1: acidic to sweet, then simple to complex. It is `null` until I place the coffee, and the page then guesses it from the bag (`src/scripts/coffee/map.ts`).
+In the export and the database, `mine` is my score. The six parts of Quality are `aroma`, `flavor`, `finish` (aftertaste), `acid`, `sweet` and `body` (mouthfeel). 0 means not scored. `spot` is the place on the coffee map, from -1 to 1: acidity leads to sweetness leads, then delicate to intense. It is `null` until I place the coffee, and the page then guesses it from the bag (`src/scripts/coffee/map.ts`).
 
 `fruit` and `clean` (bitterness the other way round: 5 is not bitter) are from the first form. They only count in the Quality of coffees that don't have all six parts yet. A `weights` setting from that time may still be there, and nothing reads it.
 

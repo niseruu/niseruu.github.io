@@ -59,8 +59,8 @@ const formMarkup = html`
     ${ASPECTS.map(([id, label, low, high]) => pick(id, label, [1, 2, 3, 4, 5], [low, high]))}
     <label class="coffee-field"><span>What I tasted</span><textarea name="notes" rows="3" maxlength="1500" placeholder="First sip, middle, finish"></textarea></label>
     <div class="coffee-pair">
-      ${slider("spot-x", "On the map: flavour", "Acidic", "Sweet")}
-      ${slider("spot-y", "On the map: character", "Simple", "Complex")}
+      ${slider("spot-x", "What leads?", "Acidity", "Sweetness")}
+      ${slider("spot-y", "How intense?", "Delicate", "Intense")}
     </div>
     ${pick("again", ...CHOICES.again)}
     <div class="coffee-mine-pick">${pick("mine", "My score", [1, 2, 3, 4, 5], ["Not for me", "Love it"])}

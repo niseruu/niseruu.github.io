@@ -172,7 +172,7 @@
 .coffee-map-bar > p { flex: 1 1 18rem; max-width: 44rem; }
 .coffee-switch button[data-by="quality"][aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .coffee-map-frame { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; justify-items: center; gap: .5rem .8rem; border: 1px solid var(--line); padding: 1rem; }
-.coffee-map-frame > b { font-size: .95rem; }
+.coffee-map-frame > b { max-width: 6.5rem; font-size: .95rem; line-height: 1.2; text-align: center; }
 .coffee-map-frame > .is-top { grid-column: 1 / -1; }
 .coffee-map-frame > .is-left { grid-area: 2 / 1; }
 .coffee-map-frame > .is-right { grid-area: 2 / 3; }
@@ -289,7 +289,9 @@
   .coffee-close { flex: none; align-self: end; margin-bottom: -2.75rem; }
   /* The side labels stand up, so the map keeps the width. */
   .coffee-map-frame { gap: .4rem; padding: .6rem .3rem; }
-  .coffee-map-frame > b { font-size: .8rem; }
+  .coffee-map-frame > b { max-width: none; font-size: .8rem; }
+  /* Clear of the scroll-up button. */
+  .coffee-toast { bottom: 5.25rem; }
   .coffee-map-frame > .is-left, .coffee-map-frame > .is-right { writing-mode: vertical-rl; }
   .coffee-map-frame > .is-left { rotate: 180deg; }
   #map-area { --point: 4.4rem; height: 32rem; }

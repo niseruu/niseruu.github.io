@@ -1,8 +1,8 @@
-// The coffee map: acidic to sweet, and simple to complex. A coffee sits where I placed it. Until I do,
-// its place is a guess from the bag: what its notes taste like, how many and how different they are, and
-// the process.
+// The coffee map says what a coffee is like, not how good it is. Left to right is what leads, acidity or
+// sweetness, with balanced in the middle. Bottom to top is delicate to intense. A coffee sits where I
+// placed it. Until I do, its place is a guess from its notes and process.
 import descriptions from "../../data/coffee/notes.json" with { type: "json" };
-import { flavoursOf, notesAlike, proc, knownNotes } from "./match.ts";
+import { knownNotes, proc } from "./match.ts";
 import type { Bean, Spot } from "./types";
 
 /** Only coffees I scored this high are on the map, so it stays readable. */
@@ -15,17 +15,23 @@ const lean = (note: string) => {
   const acidic = /sour|acidic/.test(text) ? 1 : /tart|tangy|sharp/.test(text) ? 0.8 : /citrus/.test(text) ? 0.4 : 0;
   return sweet - acidic;
 };
+/** Above 0 is a loud flavour, like wine or dark chocolate. Below 0 is a quiet one, like flowers or tea. */
+const strength = (note: string) => {
+  const text = (descriptions as Record<string, string>)[note];
+  if (/wine|alcohol|fermented|bitter|rich|roasted|smoke|spice|smoky/.test(text)) return 1;
+  if (/flower|floral|tea|light|mild|delicate|herb/.test(text)) return -1;
+  return /ripe|sour|sharp|syrup|dried|tropical/.test(text) ? 0.4 : 0;
+};
 const mean = (values: number[]) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0);
 /** Squeezes any number into -0.9 to 0.9, so nothing sits on the edge. */
 const squeeze = (value: number) => Math.round(Math.tanh(value) * 90) / 100;
 
 export const place = (bean: Pick<Partial<Bean>, "notes" | "process">): Spot => {
-  const flavours = flavoursOf(bean.notes);
-  const [natural, fermented] = proc(bean.process) ?? [0.5, 0];
-  const pairs = flavours.flatMap((a, i) => flavours.slice(i + 1).map((b) => 1 - notesAlike([a], [b])!));
+  const notes = knownNotes(bean.notes);
+  const [natural, fermented, infused] = proc(bean.process) ?? [0.5, 0, 0];
   return [
-    squeeze((mean(knownNotes(bean.notes).map(lean)) - 0.2) * 1.8 + (natural - 0.5) * 0.4),
-    squeeze((flavours.length - 4) * 0.45 + (mean(pairs) - 0.65) * 1.5 + (fermented - 0.5) * 0.7),
+    squeeze((mean(notes.map(lean)) - 0.2) * 1.8 + (natural - 0.5) * 0.4),
+    squeeze(mean(notes.map(strength)) * 1.2 + (natural - 0.5) * 0.4 + (fermented - 0.5) * 0.6 + infused * 0.4),
   ];
 };
 

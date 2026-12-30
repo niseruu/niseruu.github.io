@@ -24,7 +24,7 @@ export type Bean = {
   saved?: string;
 };
 
-/** A place on the coffee map, from -1 to 1: acidic to sweet, then simple to complex. */
+/** A place on the coffee map, from -1 to 1: acidity leads to sweetness leads, then delicate to intense. */
 export type Spot = [number, number];
 
 export type Rating = {

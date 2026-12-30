@@ -74,14 +74,14 @@ const roasters = new Set(beans.map((bean) => bean.roaster)).size;
     <ul class="coffee-grid" id="bean-list"></ul>
     <div class="coffee-map" id="bean-map" hidden>
       <div class="coffee-map-bar">
-        <p class="coffee-why">Coffees at 3.50 or higher. Pick one to see everything about it. Each one sits where I placed it, or where its bag suggests.</p>
+        <p class="coffee-why">Coffees at 3.50 or higher, placed by what they are like, not which is better. Each one sits where I put it, or where its bag suggests. Pick one to see more.</p>
         <div class="coffee-switch" role="group" aria-label="Go by">
           <button type="button" data-by="mine" aria-pressed="true">My score</button>
           <button type="button" data-by="quality" aria-pressed="false">Quality</button>
         </div>
       </div>
       <div class="coffee-map-frame">
-        <b class="is-top">Complex</b><b class="is-left">Acidic</b><b class="is-right">Sweet</b><b class="is-bottom">Simple</b>
+        <b class="is-top">Intense</b><b class="is-left">Acidity leads</b><b class="is-right">Sweetness leads</b><b class="is-bottom">Delicate</b>
         <div id="map-area"><ul id="map-points"></ul></div>
       </div>
     </div>
