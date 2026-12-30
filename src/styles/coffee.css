@@ -225,7 +225,14 @@
 .coffee-mine-pick { display: grid; gap: .5rem; border-left: .35rem solid var(--signal); padding-left: .8rem; }
 .coffee-slider { display: block; min-width: 0; }
 .coffee-slider > span:first-child { display: block; color: #55564f; font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.coffee-slider input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
+/* Ten equal parts with a stripe between them, and a taller one in the middle. The handle is 1rem wide, so its centre
+   travels from .5rem to .5rem before the end, and that is where the stripes start and stop. */
+.coffee-slider input { width: 100%; height: 2.75rem; margin: 0; appearance: none; cursor: pointer; background:
+  linear-gradient(var(--ink),var(--ink)) center / 2px 2.1rem no-repeat,
+  linear-gradient(var(--ink),var(--ink)) center / calc(100% - 1rem) 2px no-repeat,
+  repeating-linear-gradient(90deg,#85867e 0 2px,transparent 2px calc((100% - 2px) / 10)) center / calc(100% - 1rem + 2px) .9rem no-repeat; }
+.coffee-slider input::-webkit-slider-thumb { width: 1rem; height: 1.4rem; appearance: none; border: 2px solid var(--ink); background: var(--signal); }
+.coffee-slider input::-moz-range-thumb { box-sizing: border-box; width: 1rem; height: 1.4rem; border: 2px solid var(--ink); border-radius: 0; background: var(--signal); }
 .coffee-slider > span:last-child { display: flex; justify-content: space-between; color: #55564f; font-size: .76rem; }
 .coffee-slider i { font-style: normal; }
 .coffee-owner-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: 2rem; background: var(--ink); padding: .4rem .5rem .4rem 1rem; color: var(--signal); font-size: .68rem; font-weight: 700; letter-spacing: .08em; }
@@ -293,6 +300,7 @@
   /* The side labels stand up, so the map keeps the width. */
   .coffee-map-frame { gap: .4rem; padding: .6rem .3rem; }
   .coffee-map-frame > b { max-width: none; font-size: .8rem; }
+  .coffee-pair:has(.coffee-slider) { grid-template-columns: minmax(0,1fr); }
   /* Clear of the scroll-up button. */
   .coffee-toast { bottom: 5.25rem; }
   .coffee-map-frame > .is-left, .coffee-map-frame > .is-right { writing-mode: vertical-rl; }
