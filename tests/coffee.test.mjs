@@ -343,6 +343,8 @@ test("coffees on the map never overlap or leave it", () => {
     for (const [x2, y2] of places.slice(0, i)) assert.ok(Math.abs(x - x2) >= width || Math.abs(y - y2) >= height, `${i} overlaps`);
   });
   assert.deepEqual(spread([[30, 30], [70, 70]], width, height), [[30, 30], [70, 70]], "coffees with room stay put");
+  const [, moved] = spread([[56, 30], [54, 30]], width, height);
+  assert.ok(moved[0] > 50 && moved[1] < 50, "a nudged coffee stays on its own side");
 });
 
 test("roaster photos stay unpublished while the flag is off", { skip: !existsSync(new URL("../dist/", import.meta.url)) && "no build" }, () => {

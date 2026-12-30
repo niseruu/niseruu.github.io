@@ -36,8 +36,9 @@ export const place = (bean: Pick<Partial<Bean>, "notes" | "process">): Spot => {
 };
 
 /**
- * Gives every coffee a place where it covers no other: its own, or else the nearest free one. The first in
- * the list choose first. Sizes and places are in percent of the map, and nothing leaves it.
+ * Gives every coffee a place where it covers no other: its own, or else the nearest free one, on the same
+ * side of both lines if it can. The first in the list choose first. Sizes and places are in percent of the
+ * map, and nothing leaves it.
  */
 export const spread = (wishes: Spot[], width: number, height: number): Spot[] => {
   const steps = (size: number) => Array.from({ length: 51 }, (_, i) => size / 2 + (i / 50) * (100 - size));
@@ -47,7 +48,9 @@ export const spread = (wishes: Spot[], width: number, height: number): Spot[] =>
   for (const [x, y] of wishes) {
     const wish: Spot = [inside(x, width), inside(y, height)];
     const isFree = ([a, b]: Spot) => taken.every(([c, d]) => Math.abs(a - c) >= width || Math.abs(b - d) >= height);
-    const distance = ([a, b]: Spot) => Math.hypot(a - wish[0], b - wish[1]);
+    const crosses = (from: number, to: number) => (from - 50) * (to - 50) < 0;
+    // Crossing a line would say something else about the coffee, so that counts as 40% further away.
+    const distance = ([a, b]: Spot) => Math.hypot(a - wish[0], b - wish[1]) + (crosses(x, a) ? 40 : 0) + (crosses(y, b) ? 40 : 0);
     taken.push(isFree(wish) ? wish : grid.filter(isFree).sort((a, b) => distance(a) - distance(b))[0] ?? wish);
   }
   return taken;

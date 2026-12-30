@@ -177,7 +177,7 @@
 .coffee-map-frame > .is-left { grid-area: 2 / 1; }
 .coffee-map-frame > .is-right { grid-area: 2 / 3; }
 .coffee-map-frame > .is-bottom { grid-area: 3 / 1 / auto / -1; }
-#map-area { --point: 7rem; position: relative; grid-area: 2 / 2; width: 100%; height: clamp(28rem,66svh,42rem); }
+#map-area { --point: 5.5rem; position: relative; grid-area: 2 / 2; width: 100%; height: clamp(28rem,66svh,42rem); }
 /* Each axis is one box cut into a line with an arrowhead at both ends. */
 #map-area::before,
 #map-area::after { position: absolute; background: var(--ink); content: ""; }
@@ -237,6 +237,9 @@
 .archive-section.coffee-login { display: grid; min-height: 70svh; place-items: center; background: var(--canvas); }
 .coffee-login .coffee-form { width: min(100%,26rem); background: var(--paper); }
 
+@media (min-width: 90rem) and (min-height: 52rem) {
+  #map-area { --point: 7rem; }
+}
 @media (max-width: 62rem) {
   .coffee-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .coffee-filters > :first-child { grid-column: 1 / -1; }
@@ -294,7 +297,7 @@
   .coffee-toast { bottom: 5.25rem; }
   .coffee-map-frame > .is-left, .coffee-map-frame > .is-right { writing-mode: vertical-rl; }
   .coffee-map-frame > .is-left { rotate: 180deg; }
-  #map-area { --point: 4.4rem; height: 32rem; }
+  #map-area { --point: 4rem; height: 32rem; }
   #map-points button > span:last-child { font-size: .64rem; }
 }
 @media (prefers-reduced-motion: reduce) {
