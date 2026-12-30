@@ -1,16 +1,17 @@
 import { ASPECTS } from "./validate.js";
 
 const TEXT = ["bean", "name", "roaster", "process", "notes", "bag", "recipe", "price", "paid", "grams", "date", "how", "served", "again"];
-const COLUMNS = ["id", ...TEXT, ...ASPECTS, "at"];
+const COLUMNS = ["id", ...TEXT, "mine", ...ASPECTS, "at"];
 
 const toRating = (row) => ({
   id: row.id,
   ...Object.fromEntries(TEXT.map((column) => [column, row[column]])),
   at: row.at,
+  mine: row.mine,
   r: Object.fromEntries(ASPECTS.map((aspect) => [aspect, row[aspect]])),
 });
 
-/** Same shape as the original export: ratings[], settings { weights, match } and removed { id: 1 }. */
+/** ratings[], settings { match } and removed { id: 1 }. An older "weights" setting may still be there, unused. */
 export async function readState(db) {
   const [ratings, settings, removed] = await db.batch([
     db.prepare("SELECT * FROM coffee_ratings_v2 ORDER BY id"),
@@ -26,8 +27,8 @@ export async function readState(db) {
 
 /** Inserts or replaces a rating. An existing entry keeps the time it was first logged. */
 export async function saveRating(db, id, rating, at) {
-  const values = [id, ...TEXT.map((column) => rating[column]), ...ASPECTS.map((aspect) => rating.r[aspect]), at];
-  const updates = [...TEXT, ...ASPECTS].map((column) => `${column} = excluded.${column}`).join(", ");
+  const values = [id, ...TEXT.map((column) => rating[column]), rating.mine, ...ASPECTS.map((aspect) => rating.r[aspect]), at];
+  const updates = [...TEXT, "mine", ...ASPECTS].map((column) => `${column} = excluded.${column}`).join(", ");
   const row = await db
     .prepare(
       `INSERT INTO coffee_ratings_v2 (${COLUMNS.join(", ")}) VALUES (${COLUMNS.map(() => "?").join(", ")})

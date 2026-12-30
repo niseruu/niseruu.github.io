@@ -1,11 +1,4 @@
 {
-  "weights": {
-    "sweet": 1,
-    "fruit": 1,
-    "aroma": 1,
-    "acid": 1,
-    "clean": 1
-  },
   "match": {
     "notes": 3,
     "process": 3,

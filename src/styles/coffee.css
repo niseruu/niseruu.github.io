@@ -124,6 +124,8 @@
 .coffee-bars { display: grid; gap: .35rem; font-size: .8rem; }
 .coffee-bars li { display: grid; grid-template-columns: 6.5rem minmax(0,1fr) auto; align-items: center; gap: .6rem; }
 .coffee-bars i { height: .5rem; background: linear-gradient(var(--ink) 0 0) left / var(--value) 100% no-repeat var(--panel); }
+.coffee-mine { display: flex; align-items: baseline; justify-content: space-between; font-size: .8rem; font-weight: 700; }
+.coffee-mine b { font-family: var(--font-display); font-size: 1.3rem; font-variation-settings: "wdth" 125,"wght" 850; line-height: 1; }
 .coffee-say { overflow-wrap: anywhere; white-space: pre-line; font-size: .92rem; }
 
 /* Owner form, owner bar and login */
@@ -153,6 +155,7 @@
 .coffee-decimals:focus-within { outline: 3px solid var(--ink); outline-offset: -4px; }
 .coffee-decimals input::placeholder { color: #6b6b1f; opacity: 1; font-weight: 500; }
 .coffee-pick > p { display: flex; justify-content: space-between; margin-top: .25rem; color: #55564f; font-size: .76rem; }
+.coffee-mine-pick { display: grid; gap: .5rem; border-left: .35rem solid var(--signal); padding-left: .8rem; }
 .coffee-owner-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: 2rem; background: var(--ink); padding: .4rem .5rem .4rem 1rem; color: var(--signal); font-size: .68rem; font-weight: 700; letter-spacing: .08em; }
 .coffee-owner-bar > div { display: flex; gap: .5rem; }
 .coffee-owner-bar button { min-height: 2.75rem; border: 1px solid #6a6a65; background: transparent; padding: .3rem .9rem; color: var(--paper); cursor: pointer; font-size: .7rem; font-weight: 700; text-transform: uppercase; }

@@ -12,7 +12,7 @@ import * as rating from "../functions/api/coffee/ratings/[id].js";
 import * as settings from "../functions/api/coffee/settings/[key].js";
 import * as beanRoute from "../functions/api/coffee/beans/[id].js";
 import { createSessionCookie } from "../server/coffee/auth.js";
-import { ASPECTS, confidenceOf, favouriteNotes, flavoursOf, flipBitter, guess, learn, notesAlike, score } from "../src/scripts/coffee/match.ts";
+import { ASPECTS, confidenceOf, favouriteNotes, flavoursOf, flipBitter, guess, isRated, learn, learnTaste, notesAlike, score, suggest } from "../src/scripts/coffee/match.ts";
 
 const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const beans = readdirSync(new URL("../src/data/coffee/beans/", import.meta.url))
@@ -59,7 +59,7 @@ const cup = { name: "Test", r: { sweet: 4, fruit: 4, aroma: 4, acid: 4, clean: 4
 
 const WRITES = [
   ["POST", "/ratings"], ["PUT", "/ratings/x"], ["DELETE", "/ratings/x"],
-  ["PUT", "/settings/weights"], ["PUT", "/settings/match"],
+  ["PUT", "/settings/match"],
   ["PUT", "/beans/x"], ["DELETE", "/beans/x"],
   ["POST", "/logout"], ["PATCH", "/ratings/x"], ["POST", "/anything-new"],
 ];
@@ -144,19 +144,23 @@ test("the owner can add, edit, delete and restore; the server works out the pric
   assert.deepEqual((await (await call(env, "GET", "")).json()).removed, {});
 });
 
-test("scores keep 2 decimals and can go up to 5.99", async () => {
+test("scores keep 2 decimals, and only my score can go past 5", async () => {
   const env = makeEnv();
   const cookie = await session(env);
-  const save = (r) => call(env, "POST", "/ratings", { cookie, body: { ...cup, r: { ...cup.r, ...r } } });
-  const r = { sweet: 5.99, fruit: 4.25, aroma: 1, acid: 5.2, clean: flipBitter("clean", 1.35) };
+  const save = (r, mine) => call(env, "POST", "/ratings", { cookie, body: { ...cup, mine, r: { ...cup.r, ...r } } });
+  const r = { sweet: 5, fruit: 4.25, aroma: 1, acid: 3.2, clean: flipBitter("clean", 1.35) };
   assert.equal(r.clean, 4.65);
-  assert.deepEqual((await (await save(r)).json()).rating.r, r);
-  assert.deepEqual((await (await call(env, "GET", "")).json()).ratings[0].r, r);
-  assert.equal((await save({ clean: flipBitter("clean", 5.99) })).status, 201);
-  for (const bad of [{ sweet: 6 }, { sweet: 0.5 }, { sweet: 4.255 }, { clean: 5.5 }, { sweet: "4" }, { sweet: -1 }, { sweet: null, fruit: true }]) {
+  const { rating: saved } = await (await save(r, 5.99)).json();
+  assert.deepEqual([saved.r, saved.mine], [r, 5.99]);
+  const [stored] = (await (await call(env, "GET", "")).json()).ratings;
+  assert.deepEqual([stored.r, stored.mine], [r, 5.99]);
+  assert.equal((await (await save({})).json()).rating.mine, 0, "my score can be added later");
+  assert.equal((await (await save(Object.fromEntries(ASPECTS.map(([id]) => [id, 0])), 4.2)).json()).rating.mine, 4.2, "the aspects can be skipped");
+  for (const bad of [6, 0.5, 4.255, "4", -1, true]) assert.equal((await save({}, bad)).status, 400, `my score ${bad}`);
+  for (const bad of [{ sweet: 5.01 }, { sweet: 0.5 }, { sweet: 4.255 }, { clean: 5.5 }, { sweet: "4" }, { sweet: -1 }, { sweet: null, fruit: true }]) {
     assert.equal((await save(bad)).status, 400, JSON.stringify(bad));
   }
-  for (let value = 100; value < 600; value++) assert.equal(flipBitter("clean", flipBitter("clean", value / 100)), value / 100);
+  for (let value = 100; value <= 500; value++) assert.equal(flipBitter("clean", flipBitter("clean", value / 100)), value / 100);
 });
 
 test("the decimals migration copies every rating and leaves the old table alone", () => {
@@ -178,7 +182,7 @@ test("invalid writes are refused, and cross-site ones too", async () => {
     { ...cup, how: "Boiled" }, { ...cup, date: "2026-02-30" }, { ...cup, bean: "../x" }, { ...cup, notes: "x".repeat(20000) },
   ];
   for (const body of bad) assert.equal((await call(env, "POST", "/ratings", { cookie, body })).status, 400, JSON.stringify(body).slice(0, 60));
-  assert.equal((await call(env, "PUT", "/settings/weights", { cookie, body: { ...seedSettings.weights, sweet: 4 } })).status, 400);
+  assert.equal((await call(env, "PUT", "/settings/weights", { cookie, body: {} })).status, 404, "the weights are learned now");
   assert.equal((await call(env, "PUT", "/settings/match", { cookie, body: { ...seedSettings.match, notes: 9 } })).status, 400);
   assert.equal((await call(env, "PUT", "/settings/constructor", { cookie, body: {} })).status, 404);
   assert.equal((await call(env, "PUT", "/settings/match", { cookie, body: seedSettings.match })).status, 200);
@@ -188,38 +192,39 @@ test("invalid writes are refused, and cross-site ones too", async () => {
 test("the migrated data gives the expected scores", () => {
   assert.equal(beans.length, 97);
   assert.equal(new Set(beans.map((bean) => bean.id)).size, 97);
-  const scores = Object.fromEntries(seedRatings.map((entry) => [entry.bean, score(entry, seedSettings.weights).toFixed(1)]));
+  const scores = Object.fromEntries(seedRatings.map((entry) => [entry.bean, score(entry).toFixed(1)]));
   assert.deepEqual(scores, { "gayo-apple-cider": "4.2", "nir-lunamova": "3.6", "koke-shalaye": "3.0", "nir-peach-infused": "2.8" });
 });
 
 const flat = (value) => ({ sweet: value, fruit: value, aroma: value, acid: value, clean: value });
 
 test("predictions come only from ratings of similar coffees", () => {
-  const { weights, match } = seedSettings;
+  const { match } = seedSettings;
   const bean = (id, notes) => ({ id, name: id, roaster: "x", process: "Washed", masl: "1500", region: "Aceh", notes });
   const catalog = [bean("berry", "Strawberry, Raspberry"), bean("choco", "Dark Chocolate, Cocoa Nibs"), bean("new-berry", "Blackberry, Blueberries"), bean("new-choco", "Milk Chocolate, Cacao")];
   const rated = (id, value) => ({ bean: id, name: id, r: flat(value) });
-  const predict = (id, berry, choco) => guess(catalog.find((item) => item.id === id), learn([rated("berry", berry), rated("choco", choco)], catalog, weights, match));
+  const predict = (id, berry, choco) => guess(catalog.find((item) => item.id === id), learn([rated("berry", berry), rated("choco", choco)], catalog, match));
 
   assert.ok(predict("new-berry", 5, 1).v > predict("new-choco", 5, 1).v + 0.3);
   assert.ok(predict("new-choco", 1, 5).v > predict("new-berry", 1, 5).v + 0.3, "liking chocolate is learned from ratings alone");
   assert.equal(predict("new-berry", 5, 1).top.id, "berry");
-  const { v, r } = predict("new-berry", 4, 2);
-  assert.ok(Math.abs(v - score({ r }, weights)) < 1e-9, "the aspects add up to the score");
+  const strong = (id, mine) => ({ ...rated(id, 5), mine });
+  const model2 = learn([strong("berry", 1.5), strong("choco", 4.5)], catalog, match);
+  assert.ok(guess(catalog[2], model2).v < guess(catalog[3], model2).v - 0.3, "my score decides, not strong aspects");
   // Settings saved before dislikes were removed must not change anything.
-  const model = learn(seedRatings, beans, weights, match);
-  const old = learn(seedRatings, beans, weights, { ...match, dislikes: { tea: 5 } });
+  const model = learn(seedRatings, beans, match);
+  const old = learn(seedRatings, beans, { ...match, dislikes: { tea: 5 } });
   for (const item of beans) assert.deepEqual(guess(item, old), guess(item, model));
-  assert.equal(guess(beans[0], learn([], beans, weights, match)), null);
-  const off = learn(seedRatings, beans, weights, { notes: 0, process: 0, masl: 0, origin: 0, roaster: 0 });
+  assert.equal(guess(beans[0], learn([], beans, match)), null);
+  const off = learn(seedRatings, beans, { notes: 0, process: 0, masl: 0, origin: 0, roaster: 0 });
   assert.ok(Math.abs(guess(beans[0], off).v - guess(beans[50], off).v) < 1e-9, "with everything at ×0 every bean gets the average");
 });
 
 test("the ratings decide what matters, and the prediction improves", () => {
-  const { weights, match } = seedSettings;
+  const { match } = seedSettings;
   const taste = (item) => (/anaerob|macerat|nitro/i.test(item.process ?? "") ? 4.6 : 2.8);
   const rows = beans.filter((_, i) => i % 5 < 3).map((item) => ({ bean: item.id, name: item.name, r: flat(taste(item)) }));
-  const model = learn(rows, beans, weights, match);
+  const model = learn(rows, beans, match);
   assert.ok(rows.length >= 50 && model.share.process > 0.6, `process share ${model.share.process}`);
   const rest = beans.filter((_, i) => i % 5 >= 3);
   const miss = (value) => rest.reduce((sum, item) => sum + Math.abs(value(item) - taste(item)), 0) / rest.length;
@@ -228,10 +233,10 @@ test("the ratings decide what matters, and the prediction improves", () => {
 });
 
 test("confidence drops when similar coffees disagree, and needs enough ratings", () => {
-  const { weights, match } = seedSettings;
+  const { match } = seedSettings;
   const rows = (spread) => beans.slice(0, 60).map((item, i) => ({ bean: item.id, name: item.name, r: flat(i % 2 ? 3.6 + spread : 3.6 - spread) }));
-  const sure = guess(beans[80], learn(rows(0.1), beans, weights, match));
-  const mixed = guess(beans[80], learn(rows(1.2), beans, weights, match));
+  const sure = guess(beans[80], learn(rows(0.1), beans, match));
+  const mixed = guess(beans[80], learn(rows(1.2), beans, match));
   assert.equal(sure.confidence, "High");
   assert.equal(mixed.confidence, "Low");
   assert.ok(mixed.miss > sure.miss);
@@ -239,10 +244,10 @@ test("confidence drops when similar coffees disagree, and needs enough ratings",
 });
 
 test("favourite notes come from the coffees I scored high", () => {
-  const { weights, match } = seedSettings;
+  const { match } = seedSettings;
   const cups = [["Strawberry, Sugarcane", 4.5], ["STRAWBERRY, Apple", 4.4], ["Nectarine, Peach", 4.2], ["Jasmine, Sugarcane", 2.5], ["Cocoa Nibs", 2.8]];
   const rows = cups.map(([bag, value], i) => ({ bean: "", name: `cup ${i}`, bag, r: flat(value) }));
-  const notes = (list) => favouriteNotes(learn(list, [], weights, match));
+  const notes = (list) => favouriteNotes(learn(list, [], match));
   const picked = notes(rows);
   assert.equal(picked[0], "Strawberry");
   assert.ok(picked.includes("Apple") && picked.length <= 4);
@@ -278,10 +283,39 @@ test("bitterness reads 5 = bitter, and more of it lowers the score", () => {
   assert.equal(ASPECTS.find(([id]) => id === "clean")[1], "Bitterness");
   assert.deepEqual([0, 1, 3, 5].map((value) => flipBitter("clean", value)), [0, 5, 3, 1]);
   assert.equal(flipBitter("sweet", 5), 5);
-  const weights = { sweet: 1, fruit: 1, aroma: 1, acid: 1, clean: 1 };
   const cupOf = (bitterness) => ({ r: { sweet: 4, fruit: 5, aroma: 2, acid: 5, clean: flipBitter("clean", bitterness) } });
-  assert.equal(score(cupOf(1), weights), 4.2);
-  assert.equal(score(cupOf(5), weights), 3.4);
+  assert.equal(score(cupOf(1)), 4.2);
+  assert.equal(score(cupOf(5)), 3.4);
+});
+
+test("my score replaces the average, and teaches what each aspect is worth", () => {
+  const cups = Array.from({ length: 50 }, (_, i) => ({
+    name: `cup ${i}`, r: { sweet: 1 + (i % 5), fruit: 1 + ((i * 3) % 5), aroma: 1 + ((i * 7 + (i % 3)) % 5), acid: 1 + ((i * i) % 5), clean: 1 + (Math.floor(i / 5) % 5) },
+  }));
+  assert.equal(score({ ...cups[7], mine: 1.25 }), 1.25);
+  const fresh = learnTaste(cups);
+  assert.equal(fresh.from, 0, "a coffee without my score teaches nothing");
+  for (const [id] of ASPECTS) assert.equal(fresh.weights[id], 1);
+  for (const cup of cups) assert.ok(Math.abs(suggest(cup.r, fresh) - score(cup)) < 1e-9, "at an equal ×1 it is the plain average");
+
+  // Someone who loves sweetness, ignores aroma, and dislikes acidity.
+  const taste = ({ r }) => 3 + 0.5 * (r.sweet - 3) - 0.2 * (r.acid - 3) + 0.2 * (r.clean - 3);
+  const learned = (count) => learnTaste(cups.slice(0, count).map((cup) => ({ ...cup, mine: taste(cup) })));
+  const { weights, from } = learned(50);
+  assert.equal(from, 50);
+  assert.ok(weights.sweet > 1.8 && Math.abs(weights.aroma) < 0.3 && weights.acid < -0.5, JSON.stringify(weights));
+  assert.ok(Object.values(learned(1).weights).every((weight) => Math.abs(weight - 1) < 0.5), "one rating only nudges them");
+});
+
+test("a coffee with only my score still teaches the predictions", () => {
+  const none = Object.fromEntries(ASPECTS.map(([id]) => [id, 0]));
+  assert.equal(isRated({ mine: 0, r: none }), false);
+  const rows = beans.slice(0, 10).map((item, i) => ({ bean: item.id, name: item.name, mine: i % 2 ? 4.5 : 2, r: i ? flat(3) : none }));
+  const model = learn(rows, beans, seedSettings.match);
+  assert.equal(model.rated.length, 10);
+  const { v, r } = guess(beans[50], model);
+  assert.ok([v, ...Object.values(r)].every((value) => value >= 1 && value < 6));
+  assert.ok(Object.values(r).every((value) => Math.abs(value - 3) < 0.4), "a skipped aspect is not read as a 0");
 });
 
 test("roaster photos stay unpublished while the flag is off", { skip: !existsSync(new URL("../dist/", import.meta.url)) && "no build" }, () => {

@@ -38,8 +38,10 @@ export type Rating = {
   served: string;
   again: string;
   at: number;
+  /** My score, 1 to 5.99: how much I liked it. 0 = not given. */
+  mine: number;
+  /** How strong each aspect is, 1 to 5. 0 = not scored. */
   r: Record<Aspect, number>;
 };
 
-export type Weights = Record<Aspect, number>;
 export type MatchSettings = Record<Feature, number>;

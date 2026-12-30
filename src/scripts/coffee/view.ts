@@ -1,18 +1,18 @@
 import { html, paint } from "./html";
 import type { Markup } from "./html";
 import {
-  ASPECTS, DEFAULT_MATCH, DEFAULT_WEIGHTS, FEATURES, FROM_HIGH, FROM_MEDIUM,
-  biggestPack, favouriteNotes, flipBitter, guess, isFull, learn, packs, score, topAltitude, unitPrice,
+  ASPECTS, DEFAULT_MATCH, FEATURES, FROM_HIGH, FROM_MEDIUM,
+  biggestPack, favouriteNotes, flipBitter, guess, isFull, isRated, learn, learnTaste, packs, score, suggest, topAltitude, unitPrice,
 } from "./match";
-import type { Guess, Model } from "./match";
+import type { Guess, Model, Taste } from "./match";
 import { roasterLogos } from "../../data/coffee/logos";
-import type { Aspect, Bean, MatchSettings, Rating, Weights } from "./types";
+import type { Aspect, Bean, MatchSettings, Rating } from "./types";
 
-export type State = { ratings: Rating[]; weights: Weights; match: MatchSettings; removed: Record<string, 1> };
+export type State = { ratings: Rating[]; match: MatchSettings; removed: Record<string, 1> };
 
 /** Extra controls the owner module adds. Visitors never load that module, so this stays null for them. */
 export type OwnerControls = {
-  beanActions: (bean: Bean, logged: boolean) => Markup;
+  beanActions: (bean: Bean, logs: Rating[]) => Markup;
   removeAction: (bean: Bean) => Markup;
   ratingActions: (rating: Rating) => Markup;
 };
@@ -26,7 +26,7 @@ const niceDate = (value?: string) => {
 };
 
 export class CoffeeView {
-  state: State = { ratings: [], weights: { ...DEFAULT_WEIGHTS }, match: { ...DEFAULT_MATCH }, removed: {} };
+  state: State = { ratings: [], match: { ...DEFAULT_MATCH }, removed: {} };
   owner: OwnerControls | null = null;
   /** False when the API could not be reached: beans still show, without scores. */
   online = false;
@@ -34,7 +34,7 @@ export class CoffeeView {
   readonly root: HTMLElement;
   private readonly catalog: Bean[];
   private readonly photos: Set<string>;
-  private learned: { key: string; model: Model; guesses: Map<string, Guess | null> } | null = null;
+  private learned: { key: string; model: Model; taste: Taste; guesses: Map<string, Guess | null> } | null = null;
 
   constructor(root: HTMLElement, catalog: Bean[], photos: string[]) {
     this.root = root;
@@ -69,18 +69,18 @@ export class CoffeeView {
     return this.state.ratings.filter((rating) => rating.bean === bean.id);
   }
   private myScore(bean: Bean) {
-    const scores = this.logs(bean).filter(isFull).map((rating) => score(rating, this.state.weights));
+    const scores = this.logs(bean).filter(isRated).map(score);
     return scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
   }
 
   /** Predictions for every unrated bean, redone only when a rating or setting changes, not on each search. */
   private predict() {
-    const { ratings, weights, match, removed } = this.state;
-    const key = JSON.stringify([ratings, weights, match, removed]);
+    const { ratings, match, removed } = this.state;
+    const key = JSON.stringify([ratings, match, removed]);
     if (this.learned?.key !== key) {
-      const model = learn(ratings, this.beans, weights, match);
+      const model = learn(ratings, this.beans, match);
       const unrated = this.beans.filter((bean) => this.myScore(bean) === null);
-      this.learned = { key, model, guesses: new Map(unrated.map((bean) => [bean.id, guess(bean, model)])) };
+      this.learned = { key, model, taste: learnTaste(ratings), guesses: new Map(unrated.map((bean) => [bean.id, guess(bean, model)])) };
     }
     return this.learned;
   }
@@ -95,9 +95,9 @@ export class CoffeeView {
   }
 
   private drawBeans() {
-    const { weights, match } = this.state;
+    const { match } = this.state;
     const beans = this.beans;
-    const { model, guesses } = this.predict();
+    const { model, taste, guesses } = this.predict();
     const learnedFrom = model.rated.length;
     const mine = new Map(beans.map((bean) => [bean.id, this.myScore(bean)]));
     const fit = (bean: Bean) => mine.get(bean.id) ?? guesses.get(bean.id)?.v ?? -1;
@@ -147,8 +147,15 @@ export class CoffeeView {
     paint(this.find("favourite-notes").querySelector("ul")!, favourites.map((note) => html`<li>${note}</li>`));
     const settings = this.root.querySelector("#match-settings");
     if (settings) paint(settings, FEATURES.map(([id, label]) => html`<li>${label} ×${match[id]}</li>`));
-    const aspects = this.root.querySelector("#weight-settings");
-    if (aspects) paint(aspects, ASPECTS.map(([id, label]) => html`<li>${label} ×${weights[id]}</li>`));
+    this.find("taste-explainer").textContent =
+      taste.from < 20
+        ? `Still learning, from ${taste.from} of the 20 or so coffees it needs with both my score and all five aspects. They all start equal at ×1, with bitterness as a minus.`
+        : `Learned from ${taste.from} coffees that have both my score and all five aspects.`;
+    // Bitterness is stored the other way round, so what it adds to my score flips with it.
+    paint(this.find("taste-weights"), ASPECTS.map(([id, label]) => {
+      const weight = (id === "clean" ? -1 : 1) * taste.weights[id];
+      return html`<li>${label} ×${(Math.round(weight * 10) / 10 || 0).toFixed(1).replace("-", "−")}</li>`;
+    }));
 
     const empty = this.find("bean-empty");
     empty.hidden = visible.length > 0;
@@ -218,7 +225,9 @@ export class CoffeeView {
     return html`<div class="coffee-tasting">
       <button type="button" aria-expanded="false">My tasting notes</button>
       <div class="coffee-notes-panel">${ratings.map((rating) => html`<div data-rating="${rating.id}">
+        ${rating.mine > 0 && html`<p class="coffee-mine">My score <b>${rating.mine.toFixed(2)}</b></p>`}
         ${isFull(rating) && this.bars(rating.r)}
+        ${isFull(rating) && html`<p class="coffee-why">${rating.mine > 0 ? `The aspects alone suggest ${suggest(rating.r, this.predict().taste).toFixed(2)}.` : "The score is the average of these, until I add my own."}</p>`}
         ${rating.notes && html`<p class="coffee-say">${rating.notes}</p>`}
         ${rating.recipe && html`<p class="coffee-why">Recipe: ${rating.recipe}</p>`}
         ${rating.again && html`<p class="coffee-why">Buy again: ${rating.again.toLowerCase()}</p>`}
@@ -257,7 +266,7 @@ export class CoffeeView {
     const badge =
       mine !== null ? html`<strong class="is-rated">${mine.toFixed(2)} / 5</strong>`
       : guessed ? html`<strong class="is-${guessed.confidence.toLowerCase()}">Predicted ~${guessed.v.toFixed(1)}<small>${guessed.confidence} confidence</small></strong>`
-      : html`<strong>${logged ? "Needs scores" : "Not rated"}</strong>`;
+      : html`<strong>${logged ? "Needs my score" : "Not rated"}</strong>`;
     const said = [...logs].sort((a, b) => b.at - a.at).find((rating) => rating.notes)?.notes;
     const big = biggestPack(bean);
     const mark = roasterLogos[bean.roaster];
@@ -286,7 +295,7 @@ export class CoffeeView {
           </div>
           <div class="coffee-actions">
             ${shop && html`<a class="inline-link" href="${shop}" target="_blank" rel="noopener"><span>Shop<i> page</i></span> <b>↗</b></a>`}
-            ${this.owner?.beanActions(bean, logged)}
+            ${this.owner?.beanActions(bean, logs)}
           </div>
         </div>
       </div>

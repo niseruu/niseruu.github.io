@@ -1,5 +1,5 @@
 import { CoffeeView } from "./view";
-import { DEFAULT_MATCH, DEFAULT_WEIGHTS } from "./match";
+import { DEFAULT_MATCH } from "./match";
 import type { Bean } from "./types";
 
 const files = import.meta.glob<Bean[]>("../../data/coffee/beans/*.json", { eager: true, import: "default" });
@@ -18,7 +18,6 @@ async function start() {
     const data = await response.json();
     view.state = {
       ratings: data.ratings,
-      weights: { ...DEFAULT_WEIGHTS, ...data.settings.weights },
       match: { ...DEFAULT_MATCH, ...data.settings.match },
       removed: data.removed,
     };

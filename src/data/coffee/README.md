@@ -91,6 +91,8 @@ npm run coffee:preview
 
 ## Backups and removed beans
 
+`mine` is my own score, and the five aspects under `r` say how strong each thing is. 0 means not scored. Older exports have no `mine`, and hold a `weights` setting that nothing reads any more.
+
 The export and the database store bitterness as `clean`, the other way round from the page: `clean` 5 is Bitterness 1.
 
 Ratings live in `coffee_ratings_v2`. The older `coffee_ratings` table is only a copy from before scores had decimals.

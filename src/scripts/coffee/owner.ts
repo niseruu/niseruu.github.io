@@ -1,7 +1,7 @@
 // Loaded only after the server confirms the owner session. Visitors never download this file,
 // and the server checks the session again on every write.
 import { html, paint } from "./html";
-import { ASPECTS, FEATURES, flipBitter, isFull, per100 } from "./match";
+import { ASPECTS, FEATURES, flipBitter, isRated, per100 } from "./match";
 import type { Bean, Rating } from "./types";
 import type { CoffeeView } from "./view";
 
@@ -12,6 +12,8 @@ const CHOICES: Record<string, [string, string[]]> = {
   again: ["Would I buy it again?", ["Yes", "Maybe", "No"]],
 };
 const FIELDS = ["name", "roaster", "process", "notes", "bag", "recipe", "paid", "grams", "date"] as const;
+/** Everything scored 1 to 5 in the form. */
+const SCORES = ["mine", ...ASPECTS.map(([id]) => id)];
 const PROCESSES = ["Natural", "Anaerobic natural", "Honey", "Anaerobic honey", "Washed", "Carbonic maceration", "Infused"];
 
 async function send(method: string, path: string, body?: unknown) {
@@ -49,6 +51,9 @@ const formMarkup = html`
     <datalist id="form-roasters"></datalist>
     <datalist id="form-processes">${PROCESSES.map((value) => html`<option>${value}</option>`)}</datalist>
     <div class="coffee-pair">${pick("how", ...CHOICES.how)}${pick("served", ...CHOICES.served)}</div>
+    <div class="coffee-mine-pick">${pick("mine", "My score: how much I like it", [1, 2, 3, 4, 5], ["Not for me", "Love it"])}
+      <p class="coffee-why">Gut feeling, before the aspects. Predictions learn from this one.</p></div>
+    <p class="coffee-why">Now how strong each one is, liked or not.</p>
     ${ASPECTS.map(([id, label, low, high]) => pick(id, label, [1, 2, 3, 4, 5], [low, high]))}
     ${pick("again", ...CHOICES.again)}
     <label class="coffee-field"><span>What I tasted</span><textarea name="notes" rows="3" maxlength="1500" placeholder="First sip, middle, finish"></textarea></label>
@@ -122,17 +127,24 @@ export function enableOwner(view: CoffeeView) {
   const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   const radio = (name: string) => form.elements.namedItem(name) as RadioNodeList;
   const message = (text: string) => (view.find("form-message").textContent = text);
-  // Each aspect is a whole number from the buttons plus up to 2 optional decimals: 4 and "25" is 4.25.
-  const decimals = (aspect: string) => input(`${aspect}-decimals`);
+  // Each score is a whole number from the buttons plus up to 2 optional decimals: 4 and "25" is 4.25.
+  // Only my own score can go past 5.
+  const decimals = (name: string) => input(`${name}-decimals`);
   const showDecimals = () => {
-    for (const [aspect] of ASPECTS) {
-      const label = decimals(aspect).parentElement!;
-      label.hidden = !radio(aspect).value;
-      label.firstElementChild!.textContent = `${radio(aspect).value}.`;
-      label.style.setProperty("--pick", radio(aspect).value || "1");
+    for (const name of SCORES) {
+      const label = decimals(name).parentElement!;
+      const { value } = radio(name);
+      label.hidden = !value || (value === "5" && name !== "mine");
+      label.firstElementChild!.textContent = `${value}.`;
+      label.style.setProperty("--pick", value || "1");
     }
   };
-  const readScore = (aspect: string) => (radio(aspect).value ? Number(`${radio(aspect).value}.${decimals(aspect).value || 0}`) : 0);
+  const readScore = (name: string) => (radio(name).value ? Number(`${radio(name).value}.${decimals(name).value || 0}`) : 0);
+  const writeScore = (name: string, value: number) => {
+    const [whole, rest] = value.toFixed(2).split(".");
+    radio(name).value = whole === "0" ? "" : whole;
+    decimals(name).value = rest === "00" ? "" : rest;
+  };
   let editing = "";
   let bean = "";
 
@@ -153,11 +165,8 @@ export function enableOwner(view: CoffeeView) {
     const data = rating.price && !rating.paid ? { ...rating, paid: rating.price, grams: "100" } : rating;
     for (const field of FIELDS) input(field).value = data[field] ?? "";
     for (const name of Object.keys(CHOICES)) radio(name).value = String(data[name as "how"] ?? "");
-    for (const [aspect] of ASPECTS) {
-      const [whole, rest] = flipBitter(aspect, data.r?.[aspect] ?? 0).toFixed(2).split(".");
-      radio(aspect).value = whole === "0" ? "" : whole;
-      decimals(aspect).value = rest === "00" ? "" : rest;
-    }
+    writeScore("mine", data.mine ?? 0);
+    for (const [aspect] of ASPECTS) writeScore(aspect, flipBitter(aspect, data.r?.[aspect] ?? 0));
     showDecimals();
     form.querySelector("details")!.open = !!(id && (data.bag || data.recipe || data.paid || data.date));
     view.find("form-title").textContent = id ? "Edit coffee" : "Log a coffee";
@@ -173,6 +182,7 @@ export function enableOwner(view: CoffeeView) {
     bean,
     ...Object.fromEntries(FIELDS.map((field) => [field, input(field).value.trim()])),
     ...Object.fromEntries(Object.keys(CHOICES).map((name) => [name, radio(name).value])),
+    mine: readScore("mine"),
     r: Object.fromEntries(ASPECTS.map(([aspect]) => [aspect, flipBitter(aspect, readScore(aspect))])),
   }) as Omit<Rating, "id" | "at" | "price">;
 
@@ -192,7 +202,7 @@ export function enableOwner(view: CoffeeView) {
     const field = event.target as HTMLInputElement;
     if (field.name.endsWith("-decimals")) field.value = field.value.replace(/\D/g, "");
     // A new whole number starts without decimals.
-    else if (ASPECTS.some(([aspect]) => aspect === field.name)) decimals(field.name).value = "";
+    else if (SCORES.includes(field.name)) decimals(field.name).value = "";
     showDecimals();
   });
   view.find("form-clear").addEventListener("click", () => dialog.close());
@@ -216,9 +226,8 @@ export function enableOwner(view: CoffeeView) {
       const data = await (editing ? send("PUT", `/ratings/${editing}`, rating) : send("POST", "/ratings", rating));
       fill({});
       store(data.rating);
-      const missing = ASPECTS.filter(([aspect]) => !data.rating.r[aspect]).map(([, label]) => label.toLowerCase());
       dialog.close();
-      say(missing.length ? `Saved. Rate ${missing.join(", ")} to give it a score.` : `Saved ${data.rating.name}`);
+      say(data.rating.mine ? `Saved ${data.rating.name}` : `Saved ${data.rating.name}. Add my score so predictions can learn from it.`);
     } catch (error) {
       message(`${(error as Error).message} Your entry is still in the form.`);
     }
@@ -227,11 +236,15 @@ export function enableOwner(view: CoffeeView) {
 
   // Buttons inside the cards
   view.owner = {
-    beanActions: (item: Bean, logged: boolean) => html`
-      <button type="button" class="coffee-button is-main" data-rate="${item.id}">${logged ? "Rate again" : "Rate it"}</button>`,
+    beanActions: (item: Bean, logs: Rating[]) => {
+      const unscored = logs.find((rating) => !rating.mine);
+      return unscored
+        ? html`<button type="button" class="coffee-button is-main" data-edit="${unscored.id}">Add score</button>`
+        : html`<button type="button" class="coffee-button is-main" data-rate="${item.id}">${logs.length ? "Rate again" : "Rate it"}</button>`;
+    },
     removeAction: (item: Bean) => html`<button type="button" class="coffee-button" data-remove="${item.id}">Remove bean</button>`,
     ratingActions: (rating: Rating) => html`
-      <button type="button" class="coffee-button is-main" data-edit="${rating.id}">${isFull(rating) ? "Edit" : "Rate"}</button>
+      <button type="button" class="coffee-button is-main" data-edit="${rating.id}">${isRated(rating) ? "Edit" : "Rate"}</button>
       <button type="button" class="coffee-button" data-delete="${rating.id}">Delete</button>`,
   };
   root.addEventListener("click", (event) => {
@@ -296,9 +309,6 @@ export function enableOwner(view: CoffeeView) {
   };
   settings("match-settings", FEATURES, () => view.state.match, async (key, value) => {
     view.state.match = (await send("PUT", "/settings/match", { ...view.state.match, [key]: value })).value;
-  });
-  settings("weight-settings", ASPECTS.map(([id, label]) => [id, label]), () => view.state.weights, async (key, value) => {
-    view.state.weights = (await send("PUT", "/settings/weights", { ...view.state.weights, [key]: value })).value;
   });
 
   // Export and log out

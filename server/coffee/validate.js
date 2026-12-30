@@ -53,6 +53,16 @@ function date(input) {
   return value;
 }
 
+/** A score from 1, with at most 2 decimals. 0 means not scored. Only my own score can go past 5. */
+function points(value, field, high) {
+  const score = value ?? 0;
+  const rounded = typeof score === "number" ? Math.round(score * 100) / 100 : NaN;
+  if (score !== 0 && !(Math.abs(rounded - score) < 1e-6 && rounded >= 1 && rounded <= high)) {
+    fail(`"${field}" must be from 1 to ${high}, with at most 2 decimals.`);
+  }
+  return rounded;
+}
+
 export function parseRating(input) {
   const name = text(input, "name", 120);
   if (!name) fail("Give the coffee a name first.");
@@ -79,21 +89,12 @@ export function parseRating(input) {
 
   const scores = input.r ?? {};
   if (typeof scores !== "object" || Array.isArray(scores)) fail('"r" must hold the aspect scores.');
-  rating.r = {};
-  for (const aspect of ASPECTS) {
-    const score = scores[aspect] ?? 0;
-    // 1 to 5.99 on the page. Bitterness is stored flipped (6 minus the score), so "clean" runs from 0.01 to 5.
-    const [low, high] = aspect === "clean" ? [0.01, 5] : [1, 5.99];
-    const rounded = typeof score === "number" ? Math.round(score * 100) / 100 : NaN;
-    if (score !== 0 && !(Math.abs(rounded - score) < 1e-6 && rounded >= low && rounded <= high)) {
-      fail(`"${aspect}" must be from ${low} to ${high}, with at most 2 decimals.`);
-    }
-    rating.r[aspect] = rounded;
-  }
+  rating.mine = points(input.mine, "mine", 5.99);
+  rating.r = Object.fromEntries(ASPECTS.map((aspect) => [aspect, points(scores[aspect], aspect, 5)]));
   return rating;
 }
 
-function weights(input, keys) {
+function strengths(input, keys) {
   return Object.fromEntries(
     keys.map((key) => {
       if (!Number.isInteger(input[key]) || input[key] < 0 || input[key] > 3) fail(`"${key}" must be 0, 1, 2 or 3.`);
@@ -103,6 +104,5 @@ function weights(input, keys) {
 }
 
 export const settingParsers = {
-  weights: (input) => weights(input, ASPECTS),
-  match: (input) => weights(input, MATCH_FEATURES),
+  match: (input) => strengths(input, MATCH_FEATURES),
 };
