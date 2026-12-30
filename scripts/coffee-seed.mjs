@@ -31,7 +31,7 @@ const statements = [];
 
 for (const entry of ratings) {
   if (!isId(entry.id) || !Number.isSafeInteger(entry.at)) throw new Error(`Bad id or time in rating: ${entry.id}`);
-  const { r, ...fields } = valid(parseRating, entry, entry.id);
+  const { r, spot, ...fields } = valid(parseRating, entry, entry.id);
   const scores = Object.fromEntries(ASPECTS.map((aspect) => [aspect, r[aspect]]));
   statements.push(insert("coffee_ratings_v2", { id: entry.id, ...fields, ...scores, at: entry.at }));
 }

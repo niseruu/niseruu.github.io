@@ -2,29 +2,27 @@
 // ratings themselves decide how much each kind of resemblance counts (see learn). Built for about 50 to
 // 150 rated coffees. It learns only from the ratings: no likes or dislikes are set by hand.
 import flavours from "../../data/coffee/note-similarity.json" with { type: "json" };
-import type { Aspect, Bean, Feature, MatchSettings, Rating } from "./types";
+import type { Aspect, Bean, Feature, MatchSettings, OldAspect, Rating } from "./types";
 
 type Features = { t: number[]; p: number[] | null; m: number | null; c: string | null; x: string | null };
-type Learned = { id: string; name: string; notes: string; f: Features; r: Record<Aspect, number>; s: number };
-type Candidate = { mix: number[]; signal: number; chol: number[][]; total: number[]; aspects: Record<Aspect, number[]>; spread: number; weight: number };
+type Learned = { id: string; name: string; notes: string; f: Features; s: number };
+type Candidate = { mix: number[]; signal: number; chol: number[][]; total: number[]; spread: number; weight: number };
 export type Model = { rated: Learned[]; candidates: Candidate[]; share: Record<Feature, number> };
 export type Confidence = "Low" | "Medium" | "High";
 /** v: predicted score. miss: how far off it usually is. */
-export type Guess = { v: number; r: Record<Aspect, number>; top: Learned; miss: number; confidence: Confidence };
+export type Guess = { v: number; top: Learned; miss: number; confidence: Confidence };
 
 // id, label, low end, high end
 export const ASPECTS: [Aspect, string, string, string][] = [
-  ["sweet", "Sweetness", "None", "Very sweet"],
-  ["fruit", "Fruitiness", "None", "Very fruity"],
-  ["aroma", "Aroma", "Faint", "Fills the nose"],
-  ["acid", "Acidity", "Flat", "Very acidic"],
-  ["clean", "Bitterness", "Not bitter", "Very bitter"],
+  ["aroma", "Aroma", "Dull or off", "Inviting"],
+  ["flavor", "Flavour", "Flat or muddy", "Clear and delicious"],
+  ["finish", "Aftertaste", "Harsh or gone", "Pleasant and long"],
+  ["acid", "Acidity", "Sharp or flat", "Bright and pleasant"],
+  ["sweet", "Sweetness", "None or cloying", "Natural and full"],
+  ["body", "Mouthfeel", "Thin or rough", "Smooth and full"],
 ];
-/**
- * Bitterness reads 5 = very bitter, but is stored as "clean" (5 = not bitter), so that every aspect starts
- * out raising my score. This converts either way; 0 means not scored and stays 0.
- */
-export const flipBitter = (aspect: Aspect, value: number) => (aspect === "clean" && value ? Math.round((6 - value) * 100) / 100 : value);
+/** The first form had these five. Their average stays as the Quality of a coffee scored on it. */
+const FIRST_FORM: (Aspect | OldAspect)[] = ["sweet", "fruit", "aroma", "acid", "clean"];
 export const FEATURES: [Feature, string][] = [
   ["notes", "Bag notes"],
   ["process", "Process"],
@@ -36,14 +34,13 @@ export const DEFAULT_MATCH: MatchSettings = { notes: 3, process: 3, masl: 1, ori
 
 const index: Record<string, number> = flavours.index;
 const names = Object.keys(index).sort((a, b) => b.length - a.length);
-/** The flavours in a list of notes. An unknown note ("strawberry jam") counts as the longest known one inside it. */
-export const flavoursOf = (text?: string) => {
-  const found = String(text || "").toLowerCase().split(",").map((part) => {
+/** The notes in a list that notes.json knows. An unknown one ("strawberry jam") counts as the longest known one inside it. */
+export const knownNotes = (text?: string) =>
+  String(text || "").toLowerCase().split(",").flatMap((part) => {
     const note = part.trim().replace(/\s+/g, " ");
-    return index[note] ?? index[names.find((name) => ` ${note} `.includes(` ${name} `)) ?? ""];
+    return Object.hasOwn(index, note) ? note : names.find((name) => ` ${note} `.includes(` ${name} `)) ?? [];
   });
-  return [...new Set(found.filter((flavour) => flavour !== undefined))];
-};
+export const flavoursOf = (text?: string) => [...new Set(knownNotes(text).map((note) => index[note]))];
 /** Roasters tend to list the strongest note first, but not always, so later notes count only a little less. */
 const byOrder = (position: number) => [1, 0.85, 0.7][position] ?? 0.6;
 /** 0 to 1: how alike two lists of notes are, over every pair of notes. */
@@ -92,14 +89,17 @@ const alike = (a: Features, b: Features) => [
   a.x && b.x ? +(a.x === b.x) : 0,
 ];
 
-export const isFull = (d: Rating) => ASPECTS.every((a) => d.r?.[a[0]] > 0);
+export const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
-const perAspect = (value: (id: Aspect) => number) => Object.fromEntries(ASPECTS.map(([id]) => [id, value(id)])) as Record<Aspect, number>;
-
-export const isRated = (d: Rating) => d.mine > 0 || isFull(d);
-/** My own score. A coffee I rated before that existed keeps the plain average of its aspects. */
-export const score = (d: Pick<Rating, "r" | "mine">) => d.mine || mean(ASPECTS.map(([id]) => d.r[id]));
+type Scored = Pick<Rating, "r"> & { mine?: number };
+export const hasQuality = (d: Scored) => ASPECTS.every(([id]) => d.r[id] > 0);
+/** How good the coffee is, liked or not: the plain average of its aspects. Null until all are scored. */
+export const quality = (d: Scored) =>
+  hasQuality(d) ? mean(ASPECTS.map(([id]) => d.r[id]))
+  : FIRST_FORM.every((id) => d.r[id] > 0) ? mean(FIRST_FORM.map((id) => d.r[id]))
+  : null;
+/** What predictions learn from: my own score. Quality stands in for it until I add one. */
+export const score = (d: Scored) => d.mine || quality(d);
 
 // Starting beliefs, which matter less with every rating: scores centre on 3.5, and differ by about 0.75.
 const CENTRE = 3.5;
@@ -139,50 +139,21 @@ const solve = (L: number[][], b: number[]) => {
 };
 const dot = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 
-/** weights: how much each aspect moves my score, where 1 is an equal share. from: how many ratings taught it. */
-export type Taste = { weights: Record<Aspect, number>; base: number; from: number };
-// Starting belief: every aspect counts ×1, give or take 1. My score strays about 0.5 from what aspects can tell.
-const WEIGHT_VARIANCE = 1;
-const BASE_VARIANCE = 0.5 ** 2;
-const STRAY = 0.5 ** 2;
-
-/** What I care about: compares my own scores with the aspects, starting from ×1 for each and moving with every rating. */
-export const learnTaste = (rows: Rating[]): Taste => {
-  const both = rows.filter((d) => d.mine > 0 && isFull(d));
-  const parts = both.map((d) => ASPECTS.map(([id]) => (d.r[id] - CENTRE) / ASPECTS.length));
-  const chol = cholesky(parts.map((a, i) => parts.map((b, j) => WEIGHT_VARIANCE * dot(a, b) + BASE_VARIANCE + (i === j ? STRAY : 0))))!;
-  const gap = solve(chol, both.map((d) => d.mine - mean(ASPECTS.map(([id]) => d.r[id]))));
-  const shift = (column: number[]) => dot(solve(chol, column), gap);
-  return {
-    weights: perAspect((id) => 1 + WEIGHT_VARIANCE * shift(both.map((d) => (d.r[id] - CENTRE) / ASPECTS.length))),
-    base: BASE_VARIANCE * shift(both.map(() => 1)),
-    from: both.length,
-  };
-};
-/** The score the aspects alone would give. */
-export const suggest = (r: Record<Aspect, number>, { weights, base }: Taste) =>
-  Math.min(5.99, Math.max(1, CENTRE + base + mean(ASPECTS.map(([id]) => weights[id] * (r[id] - CENTRE)))));
-
 /**
  * Tries every mix and signal, and keeps all that explain the ratings well, weighted by how well. Averaging
  * them, instead of picking the best, keeps a handful of ratings from being over-read. The ×0 to ×3 settings
  * are only the starting guess for the mix, but ×0 leaves a feature out.
  */
 export const learn = (rows: Rating[], beans: Bean[], M: MatchSettings): Model => {
-  const groups: Record<string, { name: string; notes: string; f: Features; cups: Rating[] }> = {};
-  for (const d of rows.filter(isRated)) {
+  const groups: Record<string, { name: string; notes: string; f: Features; scores: number[] }> = {};
+  for (const d of rows) {
+    const mine = score(d);
+    if (mine === null) continue;
     const b = beans.find((x) => x.id === d.bean);
     const key = b ? b.id : "log-" + d.name.toLowerCase();
-    (groups[key] ??= { name: b?.name ?? d.name, notes: (b ? b.notes : d.bag) ?? "", f: feat(b ?? { notes: d.bag, process: d.process, roaster: d.roaster }), cups: [] }).cups.push(d);
+    (groups[key] ??= { name: b?.name ?? d.name, notes: (b ? b.notes : d.bag) ?? "", f: feat(b ?? { notes: d.bag, process: d.process, roaster: d.roaster }), scores: [] }).scores.push(mine);
   }
-  // An aspect I skipped counts as my usual one, so a coffee with only my score still teaches the predictions.
-  const cups = (list: Rating[], id: Aspect) => list.map((d) => d.r[id]).filter((value) => value > 0);
-  const usual = perAspect((id) => mean([CENTRE, ...cups(rows, id)]));
-  const rated = Object.entries(groups).map(([id, g]) => ({
-    id, name: g.name, notes: g.notes, f: g.f,
-    r: perAspect((aspect) => mean(cups(g.cups, aspect).length ? cups(g.cups, aspect) : [usual[aspect]])),
-    s: mean(g.cups.map(score)),
-  }));
+  const rated = Object.entries(groups).map(([id, g]) => ({ id, name: g.name, notes: g.notes, f: g.f, s: mean(g.scores) }));
   const model: Model = { rated, candidates: [], share: { notes: 0, process: 0, masl: 0, origin: 0, roaster: 0 } };
   if (rated.length < 2) return model;
 
@@ -202,7 +173,7 @@ export const learn = (rows: Rating[], beans: Bean[], M: MatchSettings): Model =>
       const misfit = SPREAD + dot(total, total);
       const freedom = STRENGTH + rated.length;
       const fit = belief - chol.reduce((t, row, i) => t + Math.log(row[i]), 0) - (freedom / 2) * Math.log(misfit);
-      found.push({ mix, signal, chol, total, aspects: {} as Candidate["aspects"], spread: misfit / freedom, weight: 0, fit });
+      found.push({ mix, signal, chol, total, spread: misfit / freedom, weight: 0, fit });
     }
   }
   const best = Math.max(...found.map((x) => x.fit));
@@ -211,7 +182,6 @@ export const learn = (rows: Rating[], beans: Bean[], M: MatchSettings): Model =>
   const all = kept.reduce((t, x) => t + Math.exp(x.fit - best), 0);
   for (const x of kept) {
     x.weight = Math.exp(x.fit - best) / all;
-    for (const [id] of ASPECTS) x.aspects[id] = solve(x.chol, rated.map((d) => d.r[id] - CENTRE));
     FEATURES.forEach(([id], i) => (model.share[id] += x.weight * x.mix[i]));
   }
   model.candidates = kept;
@@ -257,21 +227,18 @@ export const guess = (b: Bean, { rated, candidates, share }: Model): Guess | nul
   if (!candidates.length) return null;
   const me = feat(b);
   const pairs = rated.map((x) => alike(me, x.f));
-  const r = perAspect(() => CENTRE);
   let v = CENTRE, square = 0;
   for (const x of candidates) {
     const link = solve(x.chol, pairs.map((pair) => x.signal * dot(x.mix, pair) + CENTRE_VARIANCE));
     const lift = dot(link, x.total);
     v += x.weight * lift;
     square += x.weight * (lift ** 2 + x.spread * Math.max(0.02, 1 + CENTRE_VARIANCE - dot(link, link)));
-    for (const [id] of ASPECTS) r[id] += x.weight * dot(link, x.aspects[id]);
   }
   // The average miss of a bell curve is 0.8 times its width.
   const miss = 0.8 * Math.sqrt(square - (v - CENTRE) ** 2);
   const mix = FEATURES.map(([id]) => share[id]);
   const close = pairs.map((pair) => dot(mix, pair));
-  for (const [id] of ASPECTS) r[id] = Math.min(5, Math.max(1, r[id]));
-  return { v: Math.min(5.99, Math.max(1, v)), r, top: rated[close.indexOf(Math.max(...close))], miss, confidence: confidenceOf(miss, rated.length) };
+  return { v: Math.min(5.99, Math.max(1, v)), top: rated[close.indexOf(Math.max(...close))], miss, confidence: confidenceOf(miss, rated.length) };
 };
 
 // Prices: the headline is the most expensive pack, priced per 100 g.

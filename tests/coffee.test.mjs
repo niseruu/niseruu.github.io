@@ -12,7 +12,8 @@ import * as rating from "../functions/api/coffee/ratings/[id].js";
 import * as settings from "../functions/api/coffee/settings/[key].js";
 import * as beanRoute from "../functions/api/coffee/beans/[id].js";
 import { createSessionCookie } from "../server/coffee/auth.js";
-import { ASPECTS, confidenceOf, favouriteNotes, flavoursOf, flipBitter, guess, isRated, learn, learnTaste, notesAlike, score, suggest } from "../src/scripts/coffee/match.ts";
+import { ASPECTS, confidenceOf, favouriteNotes, flavoursOf, guess, learn, notesAlike, quality, score } from "../src/scripts/coffee/match.ts";
+import { place, spread } from "../src/scripts/coffee/map.ts";
 
 const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const beans = readdirSync(new URL("../src/data/coffee/beans/", import.meta.url))
@@ -55,7 +56,7 @@ async function call(env, method, path, { body, cookie, headers = {} } = {}) {
   return gate(context);
 }
 const session = async (env, now) => (await createSessionCookie(env, now)).split(";")[0];
-const cup = { name: "Test", r: { sweet: 4, fruit: 4, aroma: 4, acid: 4, clean: 4 } };
+const cup = { name: "Test", r: { aroma: 4, flavor: 4, finish: 4, acid: 4, sweet: 4, body: 4, fruit: 0, clean: 0 } };
 
 const WRITES = [
   ["POST", "/ratings"], ["PUT", "/ratings/x"], ["DELETE", "/ratings/x"],
@@ -148,8 +149,7 @@ test("scores keep 2 decimals, and only my score can go past 5", async () => {
   const env = makeEnv();
   const cookie = await session(env);
   const save = (r, mine) => call(env, "POST", "/ratings", { cookie, body: { ...cup, mine, r: { ...cup.r, ...r } } });
-  const r = { sweet: 5, fruit: 4.25, aroma: 1, acid: 3.2, clean: flipBitter("clean", 1.35) };
-  assert.equal(r.clean, 4.65);
+  const r = { aroma: 1, flavor: 4.25, finish: 3.2, acid: 2, sweet: 5, body: 3.99, fruit: 2, clean: 1 };
   const { rating: saved } = await (await save(r, 5.99)).json();
   assert.deepEqual([saved.r, saved.mine], [r, 5.99]);
   const [stored] = (await (await call(env, "GET", "")).json()).ratings;
@@ -157,10 +157,9 @@ test("scores keep 2 decimals, and only my score can go past 5", async () => {
   assert.equal((await (await save({})).json()).rating.mine, 0, "my score can be added later");
   assert.equal((await (await save(Object.fromEntries(ASPECTS.map(([id]) => [id, 0])), 4.2)).json()).rating.mine, 4.2, "the aspects can be skipped");
   for (const bad of [6, 0.5, 4.255, "4", -1, true]) assert.equal((await save({}, bad)).status, 400, `my score ${bad}`);
-  for (const bad of [{ sweet: 5.01 }, { sweet: 0.5 }, { sweet: 4.255 }, { clean: 5.5 }, { sweet: "4" }, { sweet: -1 }, { sweet: null, fruit: true }]) {
+  for (const bad of [{ sweet: 5.01 }, { sweet: 0.5 }, { sweet: 4.255 }, { body: 5.5 }, { clean: 6 }, { sweet: "4" }, { sweet: -1 }, { sweet: null, fruit: true }]) {
     assert.equal((await save(bad)).status, 400, JSON.stringify(bad));
   }
-  for (let value = 100; value <= 500; value++) assert.equal(flipBitter("clean", flipBitter("clean", value / 100)), value / 100);
 });
 
 test("the decimals migration copies every rating and leaves the old table alone", () => {
@@ -171,6 +170,29 @@ test("the decimals migration copies every rating and leaves the old table alone"
   sqlite.exec(file("migrations/0002_decimal_ratings.sql"));
   assert.deepEqual(sqlite.prepare("SELECT * FROM coffee_ratings_v2").all(), before);
   assert.deepEqual(sqlite.prepare("SELECT * FROM coffee_ratings").all(), before);
+});
+
+test("a place on the map is saved, changed and cleared", async () => {
+  const env = makeEnv();
+  const cookie = await session(env);
+  const { rating: saved } = await (await call(env, "POST", "/ratings", { cookie, body: { ...cup, spot: [0.455, -1] } })).json();
+  assert.deepEqual(saved.spot, [0.46, -1]);
+  const put = async (spot) => (await (await call(env, "PUT", `/ratings/${saved.id}`, { cookie, body: { ...cup, spot } })).json()).rating.spot;
+  assert.deepEqual(await put([0, 0]), [0, 0], "the middle is a place too");
+  assert.equal(await put(null), null);
+  for (const spot of [[2, 0], [0], "0,0", [0, "1"], [0, null], [NaN, 0]]) {
+    assert.equal((await call(env, "POST", "/ratings", { cookie, body: { ...cup, spot } })).status, 400, JSON.stringify(spot));
+  }
+});
+
+test("the quality migration keeps every rating as it was", () => {
+  const sqlite = new DatabaseSync(":memory:");
+  for (const name of ["0001_coffee_bank", "0002_decimal_ratings", "0003_my_score"]) sqlite.exec(file(`migrations/${name}.sql`));
+  sqlite.exec("INSERT INTO coffee_ratings_v2 (id, name, sweet, clean, mine, at) VALUES ('a', 'A', 4, 5, 5.5, 1), ('b', 'B', 0, 1.25, 0, 2)");
+  const before = sqlite.prepare("SELECT * FROM coffee_ratings_v2").all();
+  sqlite.exec(file("migrations/0004_quality_scores.sql"));
+  const added = { flavor: 0, finish: 0, body: 0, map_x: null, map_y: null };
+  assert.deepEqual(sqlite.prepare("SELECT * FROM coffee_ratings_v2").all().map((row) => ({ ...row })), before.map((row) => ({ ...row, ...added })));
 });
 
 test("invalid writes are refused, and cross-site ones too", async () => {
@@ -192,11 +214,11 @@ test("invalid writes are refused, and cross-site ones too", async () => {
 test("the migrated data gives the expected scores", () => {
   assert.equal(beans.length, 97);
   assert.equal(new Set(beans.map((bean) => bean.id)).size, 97);
-  const scores = Object.fromEntries(seedRatings.map((entry) => [entry.bean, score(entry).toFixed(1)]));
+  const scores = Object.fromEntries(seedRatings.map((entry) => [entry.bean, quality(entry).toFixed(1)]));
   assert.deepEqual(scores, { "gayo-apple-cider": "4.2", "nir-lunamova": "3.6", "koke-shalaye": "3.0", "nir-peach-infused": "2.8" });
 });
 
-const flat = (value) => ({ sweet: value, fruit: value, aroma: value, acid: value, clean: value });
+const flat = (value) => Object.fromEntries(ASPECTS.map(([id]) => [id, value]));
 
 test("predictions come only from ratings of similar coffees", () => {
   const { match } = seedSettings;
@@ -279,43 +301,45 @@ test("every bean note has a flavour, and similar flavours score higher", () => {
   assert.equal(alike("qwerty", "strawberry"), null);
 });
 
-test("bitterness reads 5 = bitter, and more of it lowers the score", () => {
-  assert.equal(ASPECTS.find(([id]) => id === "clean")[1], "Bitterness");
-  assert.deepEqual([0, 1, 3, 5].map((value) => flipBitter("clean", value)), [0, 5, 3, 1]);
-  assert.equal(flipBitter("sweet", 5), 5);
-  const cupOf = (bitterness) => ({ r: { sweet: 4, fruit: 5, aroma: 2, acid: 5, clean: flipBitter("clean", bitterness) } });
-  assert.equal(score(cupOf(1)), 4.2);
-  assert.equal(score(cupOf(5)), 3.4);
+test("quality is the plain average, and old ratings keep theirs", () => {
+  assert.deepEqual(ASPECTS.map(([, label]) => label), ["Aroma", "Flavour", "Aftertaste", "Acidity", "Sweetness", "Mouthfeel"]);
+  const first = { aroma: 2, flavor: 0, finish: 0, acid: 5, sweet: 4, body: 0, fruit: 5, clean: 5 };
+  assert.equal(quality({ r: first }), 4.2, "the first form: the average of its five");
+  assert.equal(quality({ r: { ...first, flavor: 4 } }), 4.2, "until all six are scored");
+  assert.equal(quality({ r: { ...first, flavor: 4, finish: 3, body: 3 } }), 3.5, "then only the six count");
+  assert.equal(quality({ r: { ...flat(4), body: 0 } }), null);
 });
 
-test("my score replaces the average, and teaches what each aspect is worth", () => {
-  const cups = Array.from({ length: 50 }, (_, i) => ({
-    name: `cup ${i}`, r: { sweet: 1 + (i % 5), fruit: 1 + ((i * 3) % 5), aroma: 1 + ((i * 7 + (i % 3)) % 5), acid: 1 + ((i * i) % 5), clean: 1 + (Math.floor(i / 5) % 5) },
-  }));
-  assert.equal(score({ ...cups[7], mine: 1.25 }), 1.25);
-  const fresh = learnTaste(cups);
-  assert.equal(fresh.from, 0, "a coffee without my score teaches nothing");
-  for (const [id] of ASPECTS) assert.equal(fresh.weights[id], 1);
-  for (const cup of cups) assert.ok(Math.abs(suggest(cup.r, fresh) - score(cup)) < 1e-9, "at an equal ×1 it is the plain average");
-
-  // Someone who loves sweetness, ignores aroma, and dislikes acidity.
-  const taste = ({ r }) => 3 + 0.5 * (r.sweet - 3) - 0.2 * (r.acid - 3) + 0.2 * (r.clean - 3);
-  const learned = (count) => learnTaste(cups.slice(0, count).map((cup) => ({ ...cup, mine: taste(cup) })));
-  const { weights, from } = learned(50);
-  assert.equal(from, 50);
-  assert.ok(weights.sweet > 1.8 && Math.abs(weights.aroma) < 0.3 && weights.acid < -0.5, JSON.stringify(weights));
-  assert.ok(Object.values(learned(1).weights).every((weight) => Math.abs(weight - 1) < 0.5), "one rating only nudges them");
+test("predictions learn from my score, and from quality only until there is one", () => {
+  const good = { r: flat(4.5) };
+  assert.equal(score({ ...good, mine: 1.25 }), 1.25);
+  assert.equal(score({ ...good, mine: 0 }), 4.5);
+  assert.equal(score({ r: flat(0), mine: 0 }), null);
+  const rows = beans.slice(0, 10).map((item, i) => ({ bean: item.id, name: item.name, mine: i % 2 ? 4.5 : 2, r: flat(i ? 3 : 0) }));
+  const answers = (list) => beans.map((item) => guess(item, learn(list, beans, seedSettings.match)).v);
+  assert.equal(learn(rows, beans, seedSettings.match).rated.length, 10, "a coffee with only my score counts");
+  assert.deepEqual(answers(rows.map((row) => ({ ...row, r: flat(5) }))).slice(0, 5), answers(rows).slice(0, 5), "quality changes nothing");
 });
 
-test("a coffee with only my score still teaches the predictions", () => {
-  const none = Object.fromEntries(ASPECTS.map(([id]) => [id, 0]));
-  assert.equal(isRated({ mine: 0, r: none }), false);
-  const rows = beans.slice(0, 10).map((item, i) => ({ bean: item.id, name: item.name, mine: i % 2 ? 4.5 : 2, r: i ? flat(3) : none }));
-  const model = learn(rows, beans, seedSettings.match);
-  assert.equal(model.rated.length, 10);
-  const { v, r } = guess(beans[50], model);
-  assert.ok([v, ...Object.values(r)].every((value) => value >= 1 && value < 6));
-  assert.ok(Object.values(r).every((value) => Math.abs(value - 3) < 0.4), "a skipped aspect is not read as a 0");
+test("the map guess puts coffees on the side their bag suggests", () => {
+  const at = (id) => place(beans.find((item) => item.id === id));
+  // Space Roastery's own map: Gayo Apple Cider is sweet and complex, Gelcha Kindu sweet and simple.
+  const [gayo, gelcha] = [at("gayo-apple-cider"), at("sp-gelcha-kindu")];
+  assert.ok(gayo[0] > 0 && gayo[1] > 0, String(gayo));
+  assert.ok(gelcha[0] > 0 && gelcha[1] < 0, String(gelcha));
+  assert.ok(at("sp-kintamani-orange")[0] < -0.4, "orange, pomelo and lemon are acidic");
+  for (const item of [...beans, {}, { notes: "qwerty" }]) assert.ok(place(item).every((value) => Math.abs(value) <= 0.9), item.id);
+});
+
+test("coffees on the map never overlap or leave it", () => {
+  const crowd = Array.from({ length: 12 }, (_, i) => [60 + (i % 3), 40 + (i % 2)]);
+  const [width, height] = [18, 20];
+  const places = spread([...crowd, [100, 0]], width, height);
+  places.forEach(([x, y], i) => {
+    assert.ok(x >= width / 2 && x <= 100 - width / 2 && y >= height / 2 && y <= 100 - height / 2, `${x}, ${y}`);
+    for (const [x2, y2] of places.slice(0, i)) assert.ok(Math.abs(x - x2) >= width || Math.abs(y - y2) >= height, `${i} overlaps`);
+  });
+  assert.deepEqual(spread([[30, 30], [70, 70]], width, height), [[30, 30], [70, 70]], "coffees with room stay put");
 });
 
 test("roaster photos stay unpublished while the flag is off", { skip: !existsSync(new URL("../dist/", import.meta.url)) && "no build" }, () => {

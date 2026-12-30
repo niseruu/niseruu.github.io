@@ -1,13 +1,14 @@
 import { ASPECTS } from "./validate.js";
 
 const TEXT = ["bean", "name", "roaster", "process", "notes", "bag", "recipe", "price", "paid", "grams", "date", "how", "served", "again"];
-const COLUMNS = ["id", ...TEXT, "mine", ...ASPECTS, "at"];
+const COLUMNS = ["id", ...TEXT, "mine", ...ASPECTS, "map_x", "map_y", "at"];
 
 const toRating = (row) => ({
   id: row.id,
   ...Object.fromEntries(TEXT.map((column) => [column, row[column]])),
   at: row.at,
   mine: row.mine,
+  spot: row.map_x === null || row.map_y === null ? null : [row.map_x, row.map_y],
   r: Object.fromEntries(ASPECTS.map((aspect) => [aspect, row[aspect]])),
 });
 
@@ -27,8 +28,8 @@ export async function readState(db) {
 
 /** Inserts or replaces a rating. An existing entry keeps the time it was first logged. */
 export async function saveRating(db, id, rating, at) {
-  const values = [id, ...TEXT.map((column) => rating[column]), rating.mine, ...ASPECTS.map((aspect) => rating.r[aspect]), at];
-  const updates = [...TEXT, "mine", ...ASPECTS].map((column) => `${column} = excluded.${column}`).join(", ");
+  const values = [id, ...TEXT.map((column) => rating[column]), rating.mine, ...ASPECTS.map((aspect) => rating.r[aspect]), ...(rating.spot ?? [null, null]), at];
+  const updates = [...TEXT, "mine", ...ASPECTS, "map_x", "map_y"].map((column) => `${column} = excluded.${column}`).join(", ");
   const row = await db
     .prepare(
       `INSERT INTO coffee_ratings_v2 (${COLUMNS.join(", ")}) VALUES (${COLUMNS.map(() => "?").join(", ")})

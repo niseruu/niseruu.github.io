@@ -1,7 +1,8 @@
 // Loaded only after the server confirms the owner session. Visitors never download this file,
 // and the server checks the session again on every write.
 import { html, paint } from "./html";
-import { ASPECTS, FEATURES, flipBitter, isRated, per100 } from "./match";
+import { ASPECTS, FEATURES, per100, score } from "./match";
+import { place } from "./map";
 import type { Bean, Rating } from "./types";
 import type { CoffeeView } from "./view";
 
@@ -40,6 +41,9 @@ const pick = (name: string, legend: string, values: (string | number)[], ends?: 
     ${ends && html`<p><span>${ends[0]}</span><span>${ends[1]}</span></p>`}
   </fieldset>`;
 
+const slider = (name: string, label: string, low: string, high: string) => html`
+  <label class="coffee-slider"><span>${label}</span><input type="range" name="${name}" min="-100" max="100" step="5" /><span><i>${low}</i><i>${high}</i></span></label>`;
+
 const formMarkup = html`
   <form class="coffee-form" id="rating-form" autocomplete="off">
     <h2 id="form-title">Log a coffee</h2>
@@ -51,12 +55,16 @@ const formMarkup = html`
     <datalist id="form-roasters"></datalist>
     <datalist id="form-processes">${PROCESSES.map((value) => html`<option>${value}</option>`)}</datalist>
     <div class="coffee-pair">${pick("how", ...CHOICES.how)}${pick("served", ...CHOICES.served)}</div>
-    <div class="coffee-mine-pick">${pick("mine", "My score: how much I like it", [1, 2, 3, 4, 5], ["Not for me", "Love it"])}
-      <p class="coffee-why">Gut feeling, before the aspects. Predictions learn from this one.</p></div>
-    <p class="coffee-why">Now how strong each one is, liked or not.</p>
+    <p class="coffee-why"><b>Quality:</b> how good each one is, even if it's not my thing. 3 is fine, nothing special.</p>
     ${ASPECTS.map(([id, label, low, high]) => pick(id, label, [1, 2, 3, 4, 5], [low, high]))}
-    ${pick("again", ...CHOICES.again)}
     <label class="coffee-field"><span>What I tasted</span><textarea name="notes" rows="3" maxlength="1500" placeholder="First sip, middle, finish"></textarea></label>
+    <div class="coffee-pair">
+      ${slider("spot-x", "On the map: flavour", "Acidic", "Sweet")}
+      ${slider("spot-y", "On the map: character", "Simple", "Complex")}
+    </div>
+    ${pick("again", ...CHOICES.again)}
+    <div class="coffee-mine-pick">${pick("mine", "My score", [1, 2, 3, 4, 5], ["Not for me", "Love it"])}
+      <p class="coffee-why">How much I like it. Predictions learn only from this one.</p></div>
     <details class="coffee-details">
       <summary>Recipe, price and date</summary>
       <div>
@@ -147,6 +155,10 @@ export function enableOwner(view: CoffeeView) {
   };
   let editing = "";
   let bean = "";
+  /** The two scores from the first form. The form no longer asks for them, but saving must keep them. */
+  let first = { fruit: 0, clean: 0 };
+  /** False while the sliders still show the guess from the bag, which is not saved. */
+  let placed = false;
 
   const showPer100 = () => {
     const [paid, grams] = [input("paid").value, input("grams").value];
@@ -166,7 +178,12 @@ export function enableOwner(view: CoffeeView) {
     for (const field of FIELDS) input(field).value = data[field] ?? "";
     for (const name of Object.keys(CHOICES)) radio(name).value = String(data[name as "how"] ?? "");
     writeScore("mine", data.mine ?? 0);
-    for (const [aspect] of ASPECTS) writeScore(aspect, flipBitter(aspect, data.r?.[aspect] ?? 0));
+    for (const [aspect] of ASPECTS) writeScore(aspect, data.r?.[aspect] ?? 0);
+    first = { fruit: data.r?.fruit ?? 0, clean: data.r?.clean ?? 0 };
+    placed = !!data.spot;
+    const [x, y] = data.spot ?? place(view.beans.find((item) => item.id === beanId) ?? { notes: data.bag, process: data.process });
+    input("spot-x").value = String(x * 100);
+    input("spot-y").value = String(y * 100);
     showDecimals();
     form.querySelector("details")!.open = !!(id && (data.bag || data.recipe || data.paid || data.date));
     view.find("form-title").textContent = id ? "Edit coffee" : "Log a coffee";
@@ -183,7 +200,8 @@ export function enableOwner(view: CoffeeView) {
     ...Object.fromEntries(FIELDS.map((field) => [field, input(field).value.trim()])),
     ...Object.fromEntries(Object.keys(CHOICES).map((name) => [name, radio(name).value])),
     mine: readScore("mine"),
-    r: Object.fromEntries(ASPECTS.map(([aspect]) => [aspect, flipBitter(aspect, readScore(aspect))])),
+    spot: placed ? [Number(input("spot-x").value) / 100, Number(input("spot-y").value) / 100] : null,
+    r: { ...first, ...Object.fromEntries(ASPECTS.map(([aspect]) => [aspect, readScore(aspect)])) },
   }) as Omit<Rating, "id" | "at" | "price">;
 
   const store = (rating: Rating) => {
@@ -203,6 +221,7 @@ export function enableOwner(view: CoffeeView) {
     if (field.name.endsWith("-decimals")) field.value = field.value.replace(/\D/g, "");
     // A new whole number starts without decimals.
     else if (SCORES.includes(field.name)) decimals(field.name).value = "";
+    else if (field.name.startsWith("spot-")) placed = true;
     showDecimals();
   });
   view.find("form-clear").addEventListener("click", () => dialog.close());
@@ -244,7 +263,7 @@ export function enableOwner(view: CoffeeView) {
     },
     removeAction: (item: Bean) => html`<button type="button" class="coffee-button" data-remove="${item.id}">Remove bean</button>`,
     ratingActions: (rating: Rating) => html`
-      <button type="button" class="coffee-button is-main" data-edit="${rating.id}">${isRated(rating) ? "Edit" : "Rate"}</button>
+      <button type="button" class="coffee-button is-main" data-edit="${rating.id}">${score(rating) !== null ? "Edit" : "Rate"}</button>
       <button type="button" class="coffee-button" data-delete="${rating.id}">Delete</button>`,
   };
   root.addEventListener("click", (event) => {
@@ -263,6 +282,7 @@ export function enableOwner(view: CoffeeView) {
     } else if (remove && item) {
       attempt(async () => {
         await send("DELETE", `/beans/${item.id}`);
+        view.closeBean();
         view.state.removed[item.id] = 1;
         refresh();
         say(`Removed ${item.name}`, async () => {
@@ -274,6 +294,7 @@ export function enableOwner(view: CoffeeView) {
     } else if (discard && rating) {
       attempt(async () => {
         await send("DELETE", `/ratings/${rating.id}`);
+        view.closeBean();
         view.state.ratings = view.state.ratings.filter((entry) => entry.id !== rating.id);
         if (editing === rating.id) fill({});
         refresh();

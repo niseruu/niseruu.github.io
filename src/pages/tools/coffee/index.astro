@@ -44,6 +44,7 @@ const roasters = new Set(beans.map((bean) => bean.roaster)).size;
         <select id="bean-sort">
           <option value="match">Best match</option>
           <option value="score">My score</option>
+          <option value="quality">Quality</option>
           <option value="low">Cheapest</option>
           <option value="high">Most expensive</option>
           <option value="masl">Highest altitude</option>
@@ -57,15 +58,34 @@ const roasters = new Set(beans.map((bean) => bean.roaster)).size;
         <p id="match-explainer"></p>
         <p>The starting guess for how much each thing counts. My ratings take over from there, and ×0 leaves it out.</p>
         <ul class="coffee-weights" id="match-settings"></ul>
-        <p>My score is how much I liked a coffee, from 1 to 5. A 5.01 to 5.99 is for something beyond a 5. The five aspects only say how strong each thing is, not how good. Comparing the two shows what I care about: the further from ×0, the more an aspect moves my score, and a minus means more of it lowers my score.</p>
-        <p id="taste-explainer"></p>
-        <ul class="coffee-weights" id="taste-weights"></ul>
+        <p>My score is how much I like a coffee, from 1 to 5. A 5.01 to 5.99 is for something beyond a 5.</p>
+        <p>Quality is how good it is even if it's not my thing. It's the plain average of six things: aroma, flavour, aftertaste, acidity, sweetness and mouthfeel. They follow the newer cupping form of the Specialty Coffee Association, on my own 1 to 5 scale.</p>
       </div>
     </details>
-    <p class="coffee-count" id="bean-count" role="status">Loading the beans…</p>
-    <p class="coffee-legend">Prediction confidence: <span class="is-low">Low</span><span class="is-medium">Medium</span><span class="is-high">High</span></p>
+    <div class="coffee-bar">
+      <p class="coffee-count" id="bean-count" role="status">Loading the beans…</p>
+      <div class="coffee-switch" role="group" aria-label="Show the beans as">
+        <button type="button" data-view="cards" aria-pressed="true">Cards</button>
+        <button type="button" data-view="map" aria-pressed="false">Coffee map</button>
+      </div>
+    </div>
+    <p class="coffee-legend" id="bean-legend">Prediction confidence: <span class="is-low">Low</span><span class="is-medium">Medium</span><span class="is-high">High</span></p>
     <p class="coffee-empty" id="bean-empty" hidden></p>
     <ul class="coffee-grid" id="bean-list"></ul>
+    <div class="coffee-map" id="bean-map" hidden>
+      <div class="coffee-map-bar">
+        <p class="coffee-why">Coffees at 3.50 or higher. Pick one to see everything about it. Each one sits where I placed it, or where its bag suggests.</p>
+        <div class="coffee-switch" role="group" aria-label="Go by">
+          <button type="button" data-by="mine" aria-pressed="true">My score</button>
+          <button type="button" data-by="quality" aria-pressed="false">Quality</button>
+        </div>
+      </div>
+      <div class="coffee-map-frame">
+        <b class="is-top">Complex</b><b class="is-left">Acidic</b><b class="is-right">Sweet</b><b class="is-bottom">Simple</b>
+        <div id="map-area"><ul id="map-points"></ul></div>
+      </div>
+    </div>
+    <dialog class="coffee-dialog coffee-bean-dialog" id="bean-dialog" aria-labelledby="bean-title" data-lenis-prevent></dialog>
     <noscript><p class="coffee-empty">The bean bank needs JavaScript to show the beans.</p></noscript>
   </section>
 </BaseLayout>

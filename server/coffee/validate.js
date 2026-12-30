@@ -1,4 +1,5 @@
-export const ASPECTS = ["sweet", "fruit", "aroma", "acid", "clean"];
+/** The six picks of the form, then two from the first form, which are only kept. */
+export const ASPECTS = ["aroma", "flavor", "finish", "acid", "sweet", "body", "fruit", "clean"];
 export const MATCH_FEATURES = ["notes", "process", "masl", "origin", "roaster"];
 
 const TEXT_LIMITS = { roaster: 80, process: 80, notes: 1500, bag: 200, recipe: 200 };
@@ -63,6 +64,15 @@ function points(value, field, high) {
   return rounded;
 }
 
+/** Where the coffee sits on the map: two numbers from -1 to 1, or null when I haven't placed it. */
+function spot(value) {
+  if (value === undefined || value === null) return null;
+  if (!Array.isArray(value) || value.length !== 2 || !value.every((part) => typeof part === "number" && Math.abs(part) <= 1)) {
+    fail('"spot" must be two numbers from -1 to 1.');
+  }
+  return value.map((part) => Math.round(part * 100) / 100);
+}
+
 export function parseRating(input) {
   const name = text(input, "name", 120);
   if (!name) fail("Give the coffee a name first.");
@@ -89,6 +99,7 @@ export function parseRating(input) {
 
   const scores = input.r ?? {};
   if (typeof scores !== "object" || Array.isArray(scores)) fail('"r" must hold the aspect scores.');
+  rating.spot = spot(input.spot);
   rating.mine = points(input.mine, "mine", 5.99);
   rating.r = Object.fromEntries(ASPECTS.map((aspect) => [aspect, points(scores[aspect], aspect, 5)]));
   return rating;
