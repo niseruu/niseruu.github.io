@@ -143,21 +143,27 @@
 
 /* The big pop-up of one coffee */
 .coffee-dialog.coffee-bean-dialog { width: min(100% - 2rem,66rem); border: 1px solid var(--ink); background: var(--paper); }
-.coffee-bean { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
-.coffee-bean .coffee-photo { border: 0; border-right: 1px solid var(--line); }
-.coffee-bean .coffee-photo img:not(.coffee-logo) { position: sticky; top: 0; display: block; }
-.coffee-bean .coffee-placeholder { aspect-ratio: 1; }
-.coffee-bean-body { display: grid; align-content: start; gap: .8rem; padding: 1.5rem; }
+.coffee-bean { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
+/* The photo, scores, price and buttons stay in place while the rest scrolls. On a short screen the photo shrinks to fit them. */
+.coffee-bean-side { position: sticky; top: 0; align-self: start; }
+.coffee-bean-side, .coffee-bean-body, .coffee-close { grid-row: 1; }
+.coffee-bean-body, .coffee-close { grid-column: 2; }
+.coffee-bean .coffee-photo { border: 0; }
+.coffee-bean .coffee-photo img:not(.coffee-logo),
+.coffee-bean .coffee-placeholder { display: block; width: 100%; min-height: 12rem; max-height: calc(100dvh - 16rem); aspect-ratio: 1; }
+.coffee-bean .coffee-placeholder { display: grid; }
+.coffee-bean-body { border-left: 1px solid var(--line); display: grid; align-content: start; gap: .8rem; padding: 1.5rem; }
 .coffee-bean-body .coffee-meta { padding-right: 3rem; }
 .coffee-bean-body h2 { padding-right: 2.5rem; font-family: var(--font-display); font-size: clamp(1.5rem,3vw,2.3rem); font-variation-settings: "wdth" 110,"wght" 850; letter-spacing: -.03em; line-height: 1; overflow-wrap: anywhere; text-transform: uppercase; }
 .coffee-bean-body h3 { margin-bottom: .6rem; border-bottom: 2px solid var(--ink); padding-bottom: .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .coffee-bean-body .coffee-notes { font-size: 1.1rem; }
-.coffee-bean-body .coffee-scores dd { font-size: 2.2rem; }
+.coffee-bean .coffee-scores > div { padding-inline: 1.5rem; }
+.coffee-bean .coffee-scores dd { font-size: 2.2rem; }
 .coffee-bean-body section { margin-top: .5rem; }
 .coffee-bean-body section > div { display: grid; gap: .7rem; }
 .coffee-bean-body section > div + div { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
-.coffee-bean-body .coffee-foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .6rem 1rem; }
-.coffee-close { position: absolute; z-index: 2; top: 0; right: 0; width: 2.75rem; height: 2.75rem; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; font-size: 1.5rem; line-height: 1; }
+.coffee-bean .coffee-foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .6rem 1rem; padding: 1rem 1.5rem 1.25rem; }
+.coffee-close { position: sticky; z-index: 2; top: 0; align-self: start; justify-self: end; width: 2.75rem; height: 2.75rem; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; font-size: 1.5rem; line-height: 1; }
 .coffee-close:hover { background: var(--signal); color: var(--ink); }
 
 /* The coffee map */
@@ -266,14 +272,21 @@
   .coffee-foot .inline-link span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4rem; }
   .coffee-foot .coffee-button { padding-inline: .7rem; }
   .archive-hero.coffee-hero { min-height: 26rem; }
-  .coffee-bean { display: block; }
-  .coffee-bean .coffee-photo { border: 0; border-bottom: 1px solid var(--line); }
-  .coffee-bean .coffee-photo img:not(.coffee-logo) { position: static; aspect-ratio: 4 / 3; }
+  /* One column: photo, names, scores, notes, details, then the price. */
+  .coffee-bean { display: flex; flex-direction: column; }
+  .coffee-bean-side, .coffee-bean-body { display: contents; }
+  .coffee-bean .coffee-photo { border-bottom: 1px solid var(--line); }
+  .coffee-bean .coffee-photo img:not(.coffee-logo) { max-height: none; aspect-ratio: 4 / 3; }
   .coffee-bean .coffee-placeholder { aspect-ratio: 16 / 9; }
+  .coffee-bean .coffee-scores { order: 1; margin: .9rem 1rem 0; }
+  .coffee-bean .coffee-scores > div { padding-inline: .9rem; }
+  .coffee-bean .coffee-bean-body > * { margin: .7rem 1rem 0; }
+  .coffee-bean .coffee-bean-body > .coffee-meta { margin-top: 1rem; }
+  .coffee-bean .coffee-bean-body > section { order: 2; margin-top: 1.3rem; }
+  .coffee-bean .coffee-foot { order: 3; padding: 1.2rem 1rem; }
   .coffee-bean .coffee-logo { right: 3.3rem; max-height: 3rem; }
-  .coffee-bean-body { padding: 1rem; }
   .coffee-bean-body .coffee-meta, .coffee-bean-body h2 { padding-right: 0; }
-  .coffee-close { position: sticky; float: right; margin-bottom: -2.75rem; }
+  .coffee-close { flex: none; align-self: end; margin-bottom: -2.75rem; }
   /* The side labels stand up, so the map keeps the width. */
   .coffee-map-frame { gap: .4rem; padding: .6rem .3rem; }
   .coffee-map-frame > b { font-size: .8rem; }

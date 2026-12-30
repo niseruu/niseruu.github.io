@@ -337,17 +337,19 @@ export class CoffeeView {
     this.opened = bean;
     paint(dialog, html`<div class="coffee-bean">
       <button type="button" class="coffee-close" data-close aria-label="Close">×</button>
-      <div class="coffee-photo">${this.photo(bean)}${this.logo(bean)}${this.badge(bean, scores)}${bean.stock && html`<span>${bean.stock}</span>`}</div>
+      <div class="coffee-bean-side">
+        <div class="coffee-photo">${this.photo(bean)}${this.logo(bean)}${this.badge(bean, scores)}${bean.stock && html`<span>${bean.stock}</span>`}</div>
+        ${scores.fit !== null && this.pair(scores)}
+        ${this.foot(bean)}
+      </div>
       <div class="coffee-bean-body">
         <p class="coffee-meta">${[bean.roaster, bean.series].filter(Boolean).join(" / ")}</p>
         <h2 id="bean-title">${bean.name}</h2>
         <p class="coffee-notes">${bean.notes}</p>
         ${bean.process && html`<p class="coffee-why">${bean.process}</p>`}
-        ${scores.fit !== null && this.pair(scores)}
         ${logs.length > 0 && html`<section><h3>My tasting notes</h3>${this.tasting(logs)}</section>`}
         ${guessed && html`<section><h3>Why this prediction</h3>${this.why(guessed)}</section>`}
         ${details && html`<section><h3>Details</h3>${details}</section>`}
-        ${this.foot(bean)}
       </div>
     </div>`);
     if (!dialog.open) dialog.showModal();
